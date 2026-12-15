@@ -1,5 +1,9 @@
 # StreamStats
 
+<p align="center">
+  <img src="docs/banner.svg" alt="StreamStats — your listening history, beautifully analyzed" width="100%" />
+</p>
+
 **StreamStats** is a fully static, Spotify-inspired dashboard for exploring an extended Spotify
 streaming history. Built with **Vite + React + TypeScript + Tailwind CSS v4 + shadcn-style components + Recharts**, with
 **English / French** support and a **deterministic demo dataset** built from real music metadata but
@@ -19,6 +23,16 @@ simulated listening events, so the public repository contains no personal listen
 - **Real artwork on demand** — album covers and artist photos are resolved lazily when displayed (public Spotify oEmbed for real exports, cached locally), with procedural gradient fallback
 - **Realistic demo** — the committed mock dataset simulates a listening history over **real music metadata** (97 real artists, 572 albums, 1,715 tracks with real album covers and artist photos from Deezer's public API); the stats themselves are fictional
 - **Global year filter** and **EN / FR language switch** (persisted in `localStorage`)
+
+## Screenshots
+
+Captured from the simulated mock dataset with real album artwork:
+
+| Overview | Timeline |
+| --- | --- |
+| ![Overview — listening totals, KPIs and activity chart](docs/screenshots/overview.jpg) | ![Timeline — monthly activity, heatmap and listening clock](docs/screenshots/timeline.jpg) |
+| **Top charts** | **Year in review** |
+| ![Top charts — ranked tracks and podium](docs/screenshots/charts.jpg) | ![Year in review — yearly recap cards](docs/screenshots/wrapped.jpg) |
 
 ## Get started
 

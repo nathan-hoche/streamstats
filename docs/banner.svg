@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-labelledby="title desc">
+  <title id="title">StreamStats</title>
+  <desc id="desc">StreamStats — your listening history, beautifully analyzed.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0d0c"/>
+      <stop offset="0.55" stop-color="#080909"/>
+      <stop offset="1" stop-color="#0b0810"/>
+    </linearGradient>
+    <radialGradient id="glowGreen" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(170 80) rotate(35) scale(430 320)">
+      <stop offset="0" stop-color="#1DB954" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#1DB954" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1080 10) rotate(140) scale(420 340)">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1ED760"/>
+      <stop offset="1" stop-color="#0b7a45"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1DB954" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1DB954" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="coverA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1DB954"/><stop offset="1" stop-color="#0b3d2c"/>
+    </linearGradient>
+    <linearGradient id="coverB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#2e1065"/>
+    </linearGradient>
+    <linearGradient id="coverC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#7c2d12"/>
+    </linearGradient>
+    <linearGradient id="coverD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#083344"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.035"/>
+    </pattern>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <clipPath id="cardClip">
+      <rect x="742" y="44" width="474" height="392" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1280" height="480" fill="url(#bg)"/>
+  <rect width="1280" height="480" fill="url(#grid)"/>
+  <rect width="1280" height="480" fill="url(#glowGreen)"/>
+  <rect width="1280" height="480" fill="url(#glowPurple)"/>
+
+  <!-- Brand mark -->
+  <rect x="64" y="74" width="62" height="62" rx="17" fill="url(#logo)"/>
+  <g stroke="#07140c" stroke-width="4.6" stroke-linecap="round">
+    <path d="M79 96v18"/>
+    <path d="M91 87v36"/>
+    <path d="M103 93v24"/>
+    <path d="M115 84v42"/>
+  </g>
+
+  <text x="146" y="119" fill="#ffffff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="50" font-weight="800" letter-spacing="-1.8">StreamStats</text>
+  <text x="64" y="188" fill="#f2f2f2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="600">Your listening history, beautifully analyzed.</text>
+  <text x="64" y="218" fill="#9b9b9b" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15">A private, fully static dashboard for your extended Spotify streaming history.</text>
+
+  <!-- Feature chips -->
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600">
+    <rect x="64" y="252" width="86" height="32" rx="16" fill="#181818" stroke="#ffffff" stroke-opacity="0.10"/>
+    <text x="107" y="273" text-anchor="middle" fill="#e8e8e8">Overview</text>
+    <rect x="160" y="252" width="82" height="32" rx="16" fill="#181818" stroke="#ffffff" stroke-opacity="0.10"/>
+    <text x="201" y="273" text-anchor="middle" fill="#e8e8e8">Timeline</text>
+    <rect x="252" y="252" width="102" height="32" rx="16" fill="#181818" stroke="#ffffff" stroke-opacity="0.10"/>
+    <text x="303" y="273" text-anchor="middle" fill="#e8e8e8">Top charts</text>
+    <rect x="364" y="252" width="78" height="32" rx="16" fill="#181818" stroke="#ffffff" stroke-opacity="0.10"/>
+    <text x="403" y="273" text-anchor="middle" fill="#e8e8e8">Explorer</text>
+    <rect x="452" y="252" width="70" height="32" rx="16" fill="#181818" stroke="#ffffff" stroke-opacity="0.10"/>
+    <text x="487" y="273" text-anchor="middle" fill="#e8e8e8">EN / FR</text>
+  </g>
+
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect x="64" y="308" width="218" height="34" rx="17" fill="#1DB954" fill-opacity="0.14" stroke="#1DB954" stroke-opacity="0.28"/>
+    <circle cx="84" cy="325" r="4" fill="#1ED760"/>
+    <text x="98" y="330" fill="#7bf1a8" font-size="13" font-weight="600">Private by design · runs locally</text>
+
+    <rect x="296" y="308" width="250" height="34" rx="17" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.10"/>
+    <circle cx="316" cy="325" r="4" fill="#8b5cf6"/>
+    <text x="330" y="330" fill="#d6d6d6" font-size="13" font-weight="500">Full tracks, albums &amp; artists catalogs</text>
+
+    <text x="64" y="400" fill="#6f6f6f" font-size="12" font-weight="500">Unofficial fan project · Not affiliated with Spotify or Deezer</text>
+  </g>
+
+  <!-- Dashboard preview -->
+  <g filter="url(#cardShadow)">
+    <rect x="742" y="44" width="474" height="392" rx="24" fill="#111212" stroke="#ffffff" stroke-opacity="0.09"/>
+  </g>
+  <g clip-path="url(#cardClip)">
+    <rect x="742" y="44" width="474" height="392" fill="#121313"/>
+    <circle cx="1140" cy="70" r="150" fill="#1DB954" fill-opacity="0.10"/>
+    <circle cx="800" cy="450" r="170" fill="#8b5cf6" fill-opacity="0.08"/>
+
+    <!-- mini header -->
+    <text x="768" y="82" fill="#8f8f8f" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="0.6">OVERVIEW</text>
+    <rect x="1110" y="64" width="82" height="24" rx="12" fill="#ffffff" fill-opacity="0.07"/>
+    <text x="1151" y="80" text-anchor="middle" fill="#d7d7d7" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600">ALL YEARS</text>
+
+    <text x="768" y="128" fill="#ffffff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-2">4,206</text>
+    <text x="928" y="125" fill="#cfcfcf" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600">hours of music</text>
+    <text x="768" y="150" fill="#8f8f8f" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">82,150 streams · 97 artists · 1,715 tracks</text>
+
+    <!-- chart card -->
+    <rect x="768" y="172" width="280" height="128" rx="14" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.06"/>
+    <g stroke="#ffffff" stroke-opacity="0.06">
+      <path d="M784 204H1032"/><path d="M784 232H1032"/><path d="M784 260H1032"/>
+    </g>
+    <path d="M784 268 L800 252 L816 258 L832 230 L848 240 L864 214 L880 225 L896 196 L912 208 L928 186 L944 198 L960 174 L976 190 L992 166 L1008 182 L1032 160 L1032 280 L784 280 Z" fill="url(#area)"/>
+    <path d="M784 268 L800 252 L816 258 L832 230 L848 240 L864 214 L880 225 L896 196 L912 208 L928 186 L944 198 L960 174 L976 190 L992 166 L1008 182 L1032 160" fill="none" stroke="#1ED760" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- mini stats -->
+    <rect x="768" y="312" width="134" height="96" rx="14" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="784" y="336" fill="#8f8f8f" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="0.5">STREAMS</text>
+    <text x="784" y="366" fill="#ffffff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" font-weight="800">82,150</text>
+    <text x="784" y="386" fill="#7d7d7d" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10">across all years</text>
+
+    <rect x="914" y="312" width="134" height="96" rx="14" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="930" y="336" fill="#8f8f8f" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="0.5">ACTIVE DAYS</text>
+    <text x="930" y="366" fill="#ffffff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" font-weight="800">1,817</text>
+    <text x="930" y="386" fill="#7d7d7d" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10">72% of all days</text>
+
+    <!-- top artists panel -->
+    <rect x="1064" y="172" width="136" height="236" rx="14" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.06"/>
+    <text x="1078" y="194" fill="#ffffff" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700">Top artists</text>
+    <g>
+      <rect x="1078" y="208" width="28" height="28" rx="6" fill="url(#coverA)"/>
+      <rect x="1114" y="213" width="52" height="6" rx="3" fill="#e6e6e6"/>
+      <rect x="1114" y="223" width="70" height="4" rx="2" fill="#2a2a2a"/>
+      <rect x="1114" y="223" width="46" height="4" rx="2" fill="#1DB954"/>
+      <rect x="1078" y="246" width="28" height="28" rx="6" fill="url(#coverB)"/>
+      <rect x="1114" y="251" width="44" height="6" rx="3" fill="#e6e6e6"/>
+      <rect x="1114" y="261" width="70" height="4" rx="2" fill="#2a2a2a"/>
+      <rect x="1114" y="261" width="34" height="4" rx="2" fill="#1DB954"/>
+      <rect x="1078" y="284" width="28" height="28" rx="6" fill="url(#coverC)"/>
+      <rect x="1114" y="289" width="56" height="6" rx="3" fill="#e6e6e6"/>
+      <rect x="1114" y="299" width="70" height="4" rx="2" fill="#2a2a2a"/>
+      <rect x="1114" y="299" width="26" height="4" rx="2" fill="#1DB954"/>
+      <rect x="1078" y="322" width="28" height="28" rx="6" fill="url(#coverD)"/>
+      <rect x="1114" y="327" width="40" height="6" rx="3" fill="#e6e6e6"/>
+      <rect x="1114" y="337" width="70" height="4" rx="2" fill="#2a2a2a"/>
+      <rect x="1114" y="337" width="20" height="4" rx="2" fill="#1DB954"/>
+      <rect x="1078" y="360" width="28" height="28" rx="6" fill="#242424"/>
+      <rect x="1114" y="365" width="48" height="6" rx="3" fill="#e6e6e6"/>
+      <rect x="1114" y="375" width="70" height="4" rx="2" fill="#2a2a2a"/>
+      <rect x="1114" y="375" width="16" height="4" rx="2" fill="#1DB954"/>
+    </g>
+  </g>
+  <rect x="742" y="44" width="474" height="392" rx="24" fill="none" stroke="#ffffff" stroke-opacity="0.10"/>
+</svg>
