@@ -1,7 +1,7 @@
-# Spotify Stats
+# StreamStats
 
-A fully static, Spotify-inspired dashboard for exploring an extended Spotify streaming history.
-Built with **Vite + React + TypeScript + Tailwind CSS v4 + shadcn-style components + Recharts**, with
+**StreamStats** is a fully static, Spotify-inspired dashboard for exploring an extended Spotify
+streaming history. Built with **Vite + React + TypeScript + Tailwind CSS v4 + shadcn-style components + Recharts**, with
 **English / French** support and a **deterministic demo dataset** built from real music metadata but
 simulated listening events, so the public repository contains no personal listening data.
 
@@ -27,8 +27,8 @@ Requirements: **Node 22+**, **Git**.
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/nathan-hoche/spotify-data-stats.git
-cd spotify-data-stats
+git clone https://github.com/nathan-hoche/streamstats.git
+cd streamstats
 npm install
 ```
 
@@ -37,7 +37,7 @@ npm install
 Request your data from Spotify at **Account → Privacy → Extended streaming history** (Spotify emails you when the export is ready), then unzip it into the `data/` folder at the root of the repo:
 
 ```text
-spotify-data-stats/
+streamstats/
 └── data/                                   # gitignored
     └── my_spotify_data/
         └── Spotify Extended Streaming History/
@@ -194,6 +194,7 @@ This is a free, unofficial **fan project**. It is not affiliated with, endorsed 
 - **Demo dataset**: `scripts/mock-catalog.json` is a snapshot of real, publicly available music metadata — artist, album and track names, durations, and artwork URLs — fetched from the **Deezer public API** (`scripts/fetch-mock-catalog.mjs`). The listening history, play counts, dates and stats are **simulated** for demonstration and tests.
 - **Artwork**: album covers and artist photos are copyrighted by their respective artists, labels and rights holders. The demo site loads them from Deezer's image CDN; real-export data resolves them on demand through **Spotify's public oEmbed endpoint** and loads them from Spotify's CDN. Images are not stored or redistributed in this repository.
 - **Spotify**: real-export stats use your own downloaded Spotify extended streaming history; links open on `open.spotify.com`. No Spotify logos are used and no Spotify account credentials are required.
+- **Trademarks**: Spotify is a trademark of Spotify AB. Deezer is a trademark of Deezer. These names are used only to identify the services whose data/artwork is displayed; no affiliation, sponsorship or endorsement is implied.
 - **Open-source software**: built with [Vite](https://vite.dev), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Radix UI](https://www.radix-ui.com) primitives (shadcn-style components), [Recharts](https://recharts.org), [lucide-react](https://lucide.dev), and the [Inter](https://rsms.me/inter/) typeface (SIL Open Font License).
 - If you fork or deploy this project, please keep the unofficial-fan-project disclaimer and these credits visible on the website and README. For commercial use, review Spotify's and Deezer's current terms and design guidelines, or replace third-party artwork with your own.
 

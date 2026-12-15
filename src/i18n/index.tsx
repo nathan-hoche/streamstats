@@ -14,7 +14,7 @@ const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, fr }
 
 function detectLocale(): Locale {
   try {
-    const saved = localStorage.getItem('spotify-stats-locale')
+    const saved = localStorage.getItem('streamstats-locale')
     if (saved === 'en' || saved === 'fr') return saved
   } catch {
     // ignore storage errors
@@ -29,7 +29,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale
     try {
-      localStorage.setItem('spotify-stats-locale', locale)
+      localStorage.setItem('streamstats-locale', locale)
     } catch {
       // ignore
     }

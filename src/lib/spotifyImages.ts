@@ -7,7 +7,7 @@
  * gentle on Spotify's public oEmbed endpoint.
  */
 
-const STORAGE_KEY = 'spotify-stats-cover-cache-v1'
+const STORAGE_KEY = 'streamstats-cover-cache-v1'
 const MAX_CACHE_ENTRIES = 800
 const MAX_CONCURRENT = 3
 const COOLDOWN_MS = 20_000

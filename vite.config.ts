@@ -51,7 +51,7 @@ function localDataOverride(): Plugin {
   }
 }
 
-// BASE_PATH is set by the GitHub Pages workflow (e.g. /spotify-data-stats/).
+// BASE_PATH is set by the GitHub Pages workflow (e.g. /streamstats/).
 export default defineConfig({
   plugins: [react(), tailwindcss(), localDataOverride()],
   base: process.env.BASE_PATH || '/',
