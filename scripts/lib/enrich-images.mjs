@@ -149,21 +149,38 @@ export async function enrichImages(options) {
   const { dataDir } = options
   const log = options.log ?? ((msg) => console.log(msg))
   const concurrency = options.concurrency ?? DEFAULT_CONCURRENCY
+  const offline = Boolean(options.offline)
   const cacheFile = options.cacheFile ?? path.resolve('data/image-cache.json')
 
   const tracksFile = path.join(dataDir, 'tracks.json')
   const artistsFile = path.join(dataDir, 'artists.json')
   const albumsFile = path.join(dataDir, 'albums.json')
+  const catalogTracksFile = path.join(dataDir, 'catalog-tracks.json')
+  const catalogArtistsFile = path.join(dataDir, 'catalog-artists.json')
+  const catalogAlbumsFile = path.join(dataDir, 'catalog-albums.json')
 
-  const [tracksJson, artistsJson, albumsJson] = await Promise.all([
+  const [
+    tracksJson,
+    artistsJson,
+    albumsJson,
+    catalogTracksJson,
+    catalogArtistsJson,
+    catalogAlbumsJson,
+  ] = await Promise.all([
     readJsonIfExists(tracksFile, { all: [] }),
     readJsonIfExists(artistsFile, { all: [] }),
     readJsonIfExists(albumsFile, { all: [] }),
+    readJsonIfExists(catalogTracksFile, null),
+    readJsonIfExists(catalogArtistsFile, null),
+    readJsonIfExists(catalogAlbumsFile, null),
   ])
 
   const tracks = tracksJson.all ?? []
   const artists = artistsJson.all ?? []
   const albums = albumsJson.all ?? []
+  const catalogTracks = catalogTracksJson?.all ?? []
+  const catalogArtists = catalogArtistsJson?.all ?? []
+  const catalogAlbums = catalogAlbumsJson?.all ?? []
 
   const cache = await readJsonIfExists(cacheFile, {})
   cache.trackImages = cache.trackImages ?? {}
@@ -171,6 +188,7 @@ export async function enrichImages(options) {
   cache.artistImages = cache.artistImages ?? {}
 
   const saveCache = async () => {
+    if (offline) return
     await mkdir(path.dirname(cacheFile), { recursive: true })
     await writeFile(cacheFile, JSON.stringify(cache))
   }
@@ -181,9 +199,12 @@ export async function enrichImages(options) {
   for (const track of tracks) if (trackIdFromUri(track.uri)) trackUris.add(track.uri)
   for (const album of albums) if (trackIdFromUri(album.uri)) trackUris.add(album.uri)
   for (const artist of artists) if (trackIdFromUri(artist.uri)) trackUris.add(artist.uri)
+  for (const track of catalogTracks) if (trackIdFromUri(track.uri)) trackUris.add(track.uri)
+  for (const album of catalogAlbums) if (trackIdFromUri(album.uri)) trackUris.add(album.uri)
+  for (const artist of catalogArtists) if (trackIdFromUri(artist.uri)) trackUris.add(artist.uri)
 
   const missingTrackUris = [...trackUris].filter((uri) => !cache.trackImages[uri])
-  if (missingTrackUris.length > 0) {
+  if (!offline && missingTrackUris.length > 0) {
     log(`Fetching ${missingTrackUris.length} Spotify album covers…`)
     let errors = 0
     const { results: fetched, stopped } = await mapLimit(
@@ -209,22 +230,25 @@ export async function enrichImages(options) {
     await saveCache()
   }
   const cachedCovers = Object.keys(cache.trackImages).length
-  if (missingTrackUris.length === 0 && cachedCovers > 0) {
+  if (!offline && missingTrackUris.length === 0 && cachedCovers > 0) {
     log(`Using ${cachedCovers} cached album covers`)
   }
 
   // Resolve artist URIs from each artist's top track embed page (cached).
   const artistEntries = artists.filter((artist) => artist.name)
-  const missingArtistUriEntries = artistEntries.filter((artist) => {
-    const key = normalizeName(artist.name)
-    return !cache.artistUris[key] && trackIdFromUri(artist.uri)
-  })
+  const allArtistEntriesForCache = [...artists, ...catalogArtists].filter((artist) => artist.name)
+  const missingArtistUriEntries = offline
+    ? []
+    : artistEntries.filter((artist) => {
+        const key = normalizeName(artist.name)
+        return !cache.artistUris[key] && trackIdFromUri(artist.uri)
+      })
   const artistUrisResolved = new Map()
-  for (const artist of artistEntries) {
+  for (const artist of allArtistEntriesForCache) {
     const key = normalizeName(artist.name)
     if (cache.artistUris[key]) artistUrisResolved.set(artist.name, cache.artistUris[key])
   }
-  if (missingArtistUriEntries.length > 0) {
+  if (!offline && missingArtistUriEntries.length > 0) {
     log(`Resolving ${missingArtistUriEntries.length} Spotify artist profiles…`)
     let errors = 0
     const { stopped } = await mapLimit(
@@ -257,15 +281,17 @@ export async function enrichImages(options) {
 
   const artistUrisToResolveImages = []
   const seenArtistUris = new Set()
-  for (const artist of artistEntries) {
-    const artistUri = artistUrisResolved.get(artist.name) ?? cache.artistUris[normalizeName(artist.name)]
-    if (!artistUri) continue
-    if (!cache.artistImages[artistUri] && !seenArtistUris.has(artistUri)) {
-      seenArtistUris.add(artistUri)
-      artistUrisToResolveImages.push(artistUri)
+  if (!offline) {
+    for (const artist of artistEntries) {
+      const artistUri = artistUrisResolved.get(artist.name) ?? cache.artistUris[normalizeName(artist.name)]
+      if (!artistUri) continue
+      if (!cache.artistImages[artistUri] && !seenArtistUris.has(artistUri)) {
+        seenArtistUris.add(artistUri)
+        artistUrisToResolveImages.push(artistUri)
+      }
     }
   }
-  if (artistUrisToResolveImages.length > 0) {
+  if (!offline && artistUrisToResolveImages.length > 0) {
     log(`Fetching ${artistUrisToResolveImages.length} Spotify artist photos…`)
     let errors = 0
     const { results: fetched, stopped } = await mapLimit(
@@ -290,50 +316,60 @@ export async function enrichImages(options) {
     await saveCache()
   }
 
-  // Attach images to tracks
-  let trackImagesCount = 0
-  for (const track of tracks) {
-    const url = track.uri ? cache.trackImages[track.uri] : null
-    if (url) {
-      track.image = url
-      trackImagesCount += 1
+  const attachImages = (trackList, artistList, albumList) => {
+    let trackCount = 0
+    let albumCount = 0
+    let artistCount = 0
+    for (const track of trackList) {
+      const url = track.uri ? cache.trackImages[track.uri] : null
+      if (url) {
+        track.image = url
+        trackCount += 1
+      }
     }
+    const trackImageByAlbum = new Map()
+    for (const track of trackList) {
+      if (track.image) trackImageByAlbum.set(`${normalizeName(track.album)}||${normalizeName(track.artist)}`, track.image)
+    }
+    for (const album of albumList) {
+      const url =
+        (album.uri && cache.trackImages[album.uri]) ||
+        trackImageByAlbum.get(`${normalizeName(album.title)}||${normalizeName(album.artist)}`) ||
+        null
+      if (url) {
+        album.image = url
+        albumCount += 1
+      }
+    }
+    for (const artist of artistList) {
+      const artistUri =
+        artistUrisResolved.get(artist.name) ?? cache.artistUris[normalizeName(artist.name)] ?? null
+      const url = artistUri ? cache.artistImages[artistUri] : null
+      if (url) {
+        artist.image = url
+        artistCount += 1
+      }
+    }
+    return { trackCount, albumCount, artistCount }
   }
 
-  // Attach images to albums (via their representative track's cover art)
-  let albumImagesCount = 0
-  const trackImageByAlbum = new Map()
-  for (const track of tracks) {
-    if (track.image) trackImageByAlbum.set(`${normalizeName(track.album)}||${normalizeName(track.artist)}`, track.image)
-  }
-  for (const album of albums) {
-    const url =
-      (album.uri && cache.trackImages[album.uri]) ||
-      trackImageByAlbum.get(`${normalizeName(album.title)}||${normalizeName(album.artist)}`) ||
-      null
-    if (url) {
-      album.image = url
-      albumImagesCount += 1
-    }
-  }
+  const highlightCounts = attachImages(tracks, artists, albums)
+  const catalogCounts = catalogTracksJson
+    ? attachImages(catalogTracks, catalogArtists, catalogAlbums)
+    : { trackCount: 0, albumCount: 0, artistCount: 0 }
+  const trackImagesCount = highlightCounts.trackCount + catalogCounts.trackCount
+  const albumImagesCount = highlightCounts.albumCount + catalogCounts.albumCount
+  const artistImagesCount = highlightCounts.artistCount + catalogCounts.artistCount
 
-  // Attach images to artists
-  let artistImagesCount = 0
-  for (const artist of artists) {
-    const artistUri =
-      artistUrisResolved.get(artist.name) ?? cache.artistUris[normalizeName(artist.name)] ?? null
-    const url = artistUri ? cache.artistImages[artistUri] : null
-    if (url) {
-      artist.image = url
-      artistImagesCount += 1
-    }
-  }
-
-  await Promise.all([
+  const writes = [
     writeFile(tracksFile, JSON.stringify(tracksJson)),
     writeFile(artistsFile, JSON.stringify(artistsJson)),
     writeFile(albumsFile, JSON.stringify(albumsJson)),
-  ])
+  ]
+  if (catalogTracksJson) writes.push(writeFile(catalogTracksFile, JSON.stringify(catalogTracksJson)))
+  if (catalogArtistsJson) writes.push(writeFile(catalogArtistsFile, JSON.stringify(catalogArtistsJson)))
+  if (catalogAlbumsJson) writes.push(writeFile(catalogAlbumsFile, JSON.stringify(catalogAlbumsJson)))
+  await Promise.all(writes)
   await saveCache()
 
   log(`Images attached: ${trackImagesCount} tracks, ${albumImagesCount} albums, ${artistImagesCount} artists`)

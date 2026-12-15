@@ -6,6 +6,7 @@ import { YearProvider } from '@/context/year'
 import { I18nProvider } from '@/i18n'
 import { ExplorerPage } from '@/pages/Explorer'
 import { HabitsPage } from '@/pages/Habits'
+import { ImportPage } from '@/pages/Import'
 import { OverviewPage } from '@/pages/Overview'
 import { TimelinePage } from '@/pages/Timeline'
 import { TopChartsPage } from '@/pages/TopCharts'
@@ -25,6 +26,7 @@ function AppRoutes() {
         <Route path="explorer" element={<ExplorerPage />} />
         <Route path="habits" element={<HabitsPage />} />
         <Route path="wrapped" element={<WrappedPage />} />
+        <Route path="import" element={<ImportPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

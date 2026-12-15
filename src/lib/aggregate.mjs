@@ -268,75 +268,66 @@ export function aggregateEvents(rawEvents, options) {
     })
   }
 
-  // Artists list (top all-time + per-year coverage)
-  const artistKeys = new Set(
-    [...artistMap.entries()]
-      .sort((a, b) => b[1].ms - a[1].ms)
-      .slice(0, 120)
-      .map(([key]) => key),
-  )
+  const serializeArtist = (a) => ({
+    id: a.id,
+    name: a.name,
+    msPlayed: Math.round(a.ms),
+    plays: a.plays,
+    tracks: a.tracks.size,
+    topTrack: bestTrackByArtist.get(a.name.toLowerCase())?.title ?? null,
+    uri: bestTrackByArtist.get(a.name.toLowerCase())?.uri ?? null,
+    years: yearsToObject(a.years),
+  })
+  const serializeTrack = (t) => ({
+    id: t.id,
+    title: t.title,
+    artist: t.artist,
+    album: t.album,
+    uri: t.uri,
+    msPlayed: Math.round(t.ms),
+    plays: t.plays,
+    skipped: t.skipped,
+    years: yearsToObject(t.years),
+  })
+  const serializeAlbum = (a) => ({
+    id: a.id,
+    title: a.title,
+    artist: a.artist,
+    msPlayed: Math.round(a.ms),
+    plays: a.plays,
+    tracks: a.tracks.size,
+    uri: bestTrackByAlbum.get(`${a.title.toLowerCase()}||${a.artistKey}`)?.uri ?? null,
+    years: yearsToObject(a.years),
+  })
+
+  // Complete catalogs (all tracks, artists and albums ever played)
+  const allArtistRecords = [...artistMap.values()].sort((a, b) => b.ms - a.ms)
+  const allTrackRecords = [...trackMap.values()].sort((a, b) => b.ms - a.ms)
+  const allAlbumRecords = [...albumMap.values()].sort((a, b) => b.ms - a.ms)
+  const catalogArtists = allArtistRecords.map(serializeArtist)
+  const catalogTracks = allTrackRecords.map(serializeTrack)
+  const catalogAlbums = allAlbumRecords.map(serializeAlbum)
+
+  // Highlight lists (top all-time + per-year coverage) kept small for fast initial load
+  const artistKeys = new Set(allArtistRecords.slice(0, 120).map((a) => a.name.toLowerCase()))
   for (const tops of perYearTopKeys.values()) tops.artists.forEach((key) => artistKeys.add(key))
-  const artists = [...artistKeys]
-    .map((key) => artistMap.get(key))
-    .filter(Boolean)
-    .sort((a, b) => b.ms - a.ms)
-    .map((a) => ({
-      id: a.id,
-      name: a.name,
-      msPlayed: Math.round(a.ms),
-      plays: a.plays,
-      tracks: a.tracks.size,
-      topTrack: bestTrackByArtist.get(a.name.toLowerCase())?.title ?? null,
-      uri: bestTrackByArtist.get(a.name.toLowerCase())?.uri ?? null,
-      years: yearsToObject(a.years),
-    }))
+  const artists = allArtistRecords
+    .filter((a) => artistKeys.has(a.name.toLowerCase()))
+    .map(serializeArtist)
 
-  // Tracks list
-  const trackKeys = new Set(
-    [...trackMap.entries()]
-      .sort((a, b) => b[1].ms - a[1].ms)
-      .slice(0, 300)
-      .map(([key]) => key),
-  )
+  const trackKeys = new Set(allTrackRecords.slice(0, 300).map((t) => t.uri ?? `${t.title.toLowerCase()}||${t.artistKey}`))
   for (const tops of perYearTopKeys.values()) tops.tracks.forEach((key) => trackKeys.add(key))
-  const tracks = [...trackKeys]
-    .map((key) => trackMap.get(key))
-    .filter(Boolean)
-    .sort((a, b) => b.ms - a.ms)
-    .map((t) => ({
-      id: t.id,
-      title: t.title,
-      artist: t.artist,
-      album: t.album,
-      uri: t.uri,
-      msPlayed: Math.round(t.ms),
-      plays: t.plays,
-      skipped: t.skipped,
-      years: yearsToObject(t.years),
-    }))
+  const tracks = allTrackRecords
+    .filter((t) => trackKeys.has(t.uri ?? `${t.title.toLowerCase()}||${t.artistKey}`))
+    .map(serializeTrack)
 
-  // Albums list
   const albumKeys = new Set(
-    [...albumMap.entries()]
-      .sort((a, b) => b[1].ms - a[1].ms)
-      .slice(0, 120)
-      .map(([key]) => key),
+    allAlbumRecords.slice(0, 120).map((a) => `${a.title.toLowerCase()}||${a.artistKey}`),
   )
   for (const tops of perYearTopKeys.values()) tops.albums.forEach((key) => albumKeys.add(key))
-  const albums = [...albumKeys]
-    .map((key) => albumMap.get(key))
-    .filter(Boolean)
-    .sort((a, b) => b.ms - a.ms)
-    .map((a) => ({
-      id: a.id,
-      title: a.title,
-      artist: a.artist,
-      msPlayed: Math.round(a.ms),
-      plays: a.plays,
-      tracks: a.tracks.size,
-      uri: bestTrackByAlbum.get(`${a.title.toLowerCase()}||${a.artistKey}`)?.uri ?? null,
-      years: yearsToObject(a.years),
-    }))
+  const albums = allAlbumRecords
+    .filter((a) => albumKeys.has(`${a.title.toLowerCase()}||${a.artistKey}`))
+    .map(serializeAlbum)
 
   // Yearly summary
   const years = yearsAsc.map((year) => {
@@ -518,5 +509,13 @@ export function aggregateEvents(rawEvents, options) {
     countriesIncluded: includeCountries,
   }
 
-  return { summary, timeline, artists, tracks, albums, habits }
+  return {
+    summary,
+    timeline,
+    artists,
+    tracks,
+    albums,
+    habits,
+    catalogs: { artists: catalogArtists, tracks: catalogTracks, albums: catalogAlbums },
+  }
 }

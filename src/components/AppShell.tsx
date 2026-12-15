@@ -10,6 +10,7 @@ import {
   Search,
   Sparkles,
   Trophy,
+  UploadCloud,
   type LucideIcon,
 } from 'lucide-react'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
@@ -34,6 +35,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/explorer', labelKey: 'nav.explorer', icon: Search },
   { to: '/habits', labelKey: 'nav.habits', icon: Activity },
   { to: '/wrapped', labelKey: 'nav.wrapped', icon: Sparkles },
+  { to: '/import', labelKey: 'nav.import', icon: UploadCloud },
 ]
 
 function Brand({ compact = false }: { compact?: boolean }) {
@@ -62,7 +64,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
 
 function Sidebar() {
   const { t } = useI18n()
-  const { data } = useData()
+  const { data, isBrowserImport } = useData()
   const isMock = data?.summary.source === 'mock'
 
   return (
@@ -109,10 +111,20 @@ function Sidebar() {
       <div className="relative mt-auto flex flex-col gap-3">
         <div className="rounded-2xl border border-white/[0.06] bg-surface/70 p-4">
           <Badge variant={isMock ? 'default' : 'secondary'} className="mb-2.5">
-            <FlaskConical className="h-3 w-3" />
-            {isMock ? t('brand.demoBadge') : t('app.sourceExport')}
+            {isBrowserImport ? (
+              <UploadCloud className="h-3 w-3" />
+            ) : (
+              <FlaskConical className="h-3 w-3" />
+            )}
+            {isBrowserImport
+              ? t('brand.browserBadge')
+              : isMock
+                ? t('brand.demoBadge')
+                : t('app.sourceExport')}
           </Badge>
-          <p className="text-xs leading-relaxed text-muted">{t('brand.privateNote')}</p>
+          <p className="text-xs leading-relaxed text-muted">
+            {isBrowserImport ? t('brand.browserNote') : t('brand.privateNote')}
+          </p>
         </div>
         <p className="px-1 text-[10px] leading-relaxed text-subtle">
           {t('brand.unofficial')}
@@ -151,7 +163,7 @@ function MobileNav() {
 export function AppShell() {
   const location = useLocation()
   const { t } = useI18n()
-  const { data } = useData()
+  const { data, isBrowserImport } = useData()
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
@@ -167,7 +179,12 @@ export function AppShell() {
               <Brand compact />
             </div>
             <div className="hidden items-center gap-2 text-xs font-medium text-muted lg:flex">
-              {data?.summary.source === 'mock' ? (
+              {isBrowserImport ? (
+                <span className="flex items-center gap-1.5">
+                  <UploadCloud className="h-3.5 w-3.5 text-accent-bright" />
+                  {t('app.sourceBrowser')}
+                </span>
+              ) : data?.summary.source === 'mock' ? (
                 <span className="flex items-center gap-1.5">
                   <FlaskConical className="h-3.5 w-3.5 text-accent-bright" />
                   {t('app.sourceMock')}

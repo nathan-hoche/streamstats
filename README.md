@@ -11,12 +11,13 @@ no personal listening data.
 
 - **Overview** — listening hours, streams, unique artists/tracks/albums, active days, daily average, skip rate, monthly activity, top artists and top tracks
 - **Timeline** — monthly trend, GitHub-style daily listening heatmap, listening clock (hours), weekday breakdown, year-over-year chart, streaks and busiest day
-- **Top charts** — artists / tracks / albums with podium, sortable by hours or streams, respects the selected year
-- **Explorer** — searchable, sortable, paginated tables for tracks, artists and albums
+- **Top charts** — full artists / tracks / albums catalogs with podium, sortable by hours or streams, respects the selected year
+- **Explorer** — searchable, sortable, paginated tables over **all** tracks, artists and albums (lazy-loaded full catalogs)
 - **Habits & devices** — skip rate, shuffle/offline/incognito shares, sessions, streak stats, platforms, listening locations (optional), how tracks end
 - **Year in review** — Wrapped-style yearly recap cards + top 5 tracks/artists
+- **Try your data** — live browser import: visitors can load their own Spotify export directly on the static site, processed 100% in-browser
+- **Real Spotify artwork on demand** — album covers and artist photos are resolved lazily when displayed (public oEmbed, no API key), cached locally, with procedural gradient fallback
 - **Global year filter** and **EN / FR language switch** (persisted in `localStorage`)
-- Procedural album covers — no external image requests, works offline
 
 ## Get started
 
@@ -54,13 +55,19 @@ npm run dev
 
 Open the URL printed by Vite (usually **http://localhost:5173**). The dashboard now shows your real stats and the sidebar displays **“Sanitized export”**.
 
-When `build:data` runs, it also enriches your top tracks, albums and artists with **real Spotify album covers and artist photos** using Spotify's public oEmbed endpoints — no API key or client secret required. Results are cached in `data/image-cache.json` (gitignored), so subsequent builds are fast. If Spotify rate-limits some requests, just re-run `npm run enrich:images` later to fill in the missing pictures; covers fall back to generated artwork automatically.
+`build:data` exports the **complete catalogs** (all 15k+ tracks, 4k+ artists, 10k+ albums for a real export) alongside small highlight lists for the overview. Catalogs are only downloaded lazily when you open Top charts or Explorer, so the home page stays fast.
+
+Covers and artist photos are **not downloaded upfront**. When a cover is displayed, the browser resolves it on demand from Spotify's public oEmbed endpoint (no API key needed) and caches the URL in `localStorage`; the remaining covers keep the procedural gradient fallback. `build:data` only re-attaches any artwork already present in `data/image-cache.json` (offline, instant). If you want to prefill top artist photos in the cache, you can optionally run `npm run enrich:images` later — it is never required, and covers still load live in the browser.
 
 How it stays private and clean:
 - Your raw export in `data/` and the sanitized aggregates in `data/generated/` are **gitignored**.
 - `public/data/` (the committed mock dataset) is **never modified**; its fictional artists keep the procedural gradient covers.
 - A Vite plugin automatically serves `data/generated/*.json` over the mock files in dev and local builds. Delete `data/generated/` to go back to the mock data.
-- Image enrichment only fetches public Spotify metadata for the top items (no account data or credentials are sent). In the browser, real images load from Spotify's image CDN; without images the UI works fully offline.
+- On-demand artwork requests only send the Spotify track/album URI of the cover being displayed to `open.spotify.com/oembed`; no account data or credentials are sent. Real images load from Spotify's image CDN; without network or image URLs the UI falls back to generated covers.
+
+### Try it live in the browser (no install)
+
+The deployed site (and local dev server) includes a **“Try your data”** page. It accepts a Spotify export folder or `Streaming_History_Audio_*.json` files, parses them with the exact same aggregation logic in your browser, and gives you the full dashboard with complete catalogs. Nothing is uploaded and nothing persists after refresh — ideal for visitors trying their own data on the public GitHub Pages site.
 
 **Useful options:**
 
@@ -71,10 +78,10 @@ npm run build:data -- "$HOME/Downloads/my_spotify_data/Spotify Extended Streamin
 # Include country statistics (excluded by default for privacy)
 npm run build:data -- --include-countries
 
-# Skip the Spotify cover/artist photo fetch (works offline, uses generated covers)
+# Skip attaching cached artwork metadata (covers still load lazily in the browser)
 npm run build:data -- --no-images
 
-# Retry/fill in missing cover or artist images from cache (if rate-limited)
+# Optional: prefill artist photos / covers for top highlights into the local cache
 npm run enrich:images
 
 # Production build + preview (uses data/generated/ when present)
@@ -92,8 +99,8 @@ npm run preview
 | `npm run build` | Type-check, build static site, create `dist/404.html` for GitHub Pages routing |
 | `npm run preview` | Preview production build |
 | `npm run generate:mock` | Regenerate the deterministic mock dataset in `public/data/` |
-| `npm run build:data` | Auto-detect a Spotify export inside `data/` (or pass `-- "<folder>"`), sanitize + deduplicate, fetch Spotify covers/artist photos, and write aggregates to `data/generated/` |
-| `npm run enrich:images` | Fetch any missing Spotify album covers / artist photos for `data/generated/` (uses cache, no API key) |
+| `npm run build:data` | Auto-detect a Spotify export inside `data/` (or pass `-- "<folder>"`), sanitize + deduplicate, write full catalogs + highlights to `data/generated/`, and attach any cached images offline |
+| `npm run enrich:images` | Optional: prefetch Spotify album covers / artist photos for the top highlight lists into `data/image-cache.json` (no API key; not needed for lazy browser covers) |
 | `npm run validate:data` | Schema + privacy guard for `public/data/*.json` and, when present, `data/generated/*.json` (runs in CI) |
 
 ## Privacy & public GitHub Pages
@@ -106,7 +113,8 @@ The public repository only ever contains **aggregated, sanitized JSON** in `publ
 - `scripts/validate-data.mjs` fails if forbidden raw fields (`ip_addr`, `conn_country`, episode/audiobook metadata, emails, tokens…) appear in `public/data/` or `data/generated/`.
 - `scripts/build-data.mjs` never copies raw files into the repo. It reads your export locally, deduplicates overlapping export windows, strips IP addresses, normalizes platforms, and excludes countries by default (`--include-countries` opts in).
 - The downloaded **Spotify Technical Log Information** is intentionally not used (286 MB of telemetry with high privacy risk and little statistical value).
-- Public pages display a "Mock data" badge when `summary.source === "mock"`, and a "Sanitized export" label when local data is active (`summary.source === "spotify-export"`).
+- Public pages display a "Mock data" badge when `summary.source === "mock"`, "Sanitized export" for local builds, and "Browser session" for data imported live in the browser.
+- The **Try your data** page uses `FileReader`/`File.text()` and the shared aggregator in `src/lib/aggregate.mjs` entirely client-side — raw files never touch a server and are not stored after refresh.
 - In dev and local builds, `data/generated/` automatically overrides the committed mock files via the Vite plugin — so accidental commits of real data are far less likely. `git status` stays clean after using your own export.
 
 The dashboard automatically switches to the sanitized data (`summary.source === "spotify-export"`).
@@ -137,28 +145,34 @@ GitHub icon link.
 ## Project structure
 
 ```
-public/data/                 Committed mock aggregates (fictional)
+public/data/                 Committed mock aggregates (fictional), incl. full mock catalogs
 data/                        Gitignored: drop your raw Spotify export here
-  generated/                 Gitignored: sanitized aggregates built from your export
+  generated/                 Gitignored: sanitized aggregates + full catalogs built from your export
 scripts/
-  lib/aggregate.mjs          Shared normalization/aggregation (used by mock + real pipeline)
   generate-mock-data.mjs     Deterministic fictional dataset generator
-  build-data.mjs             Sanitizing pipeline for real Spotify exports
+  build-data.mjs             Sanitizing pipeline for real Spotify exports (uses src/lib/aggregate.mjs)
+  enrich-images.mjs          Optional cached cover/artist-photo prefetch for top highlights
+  lib/enrich-images.mjs      Shared cache-based image attachment
   validate-data.mjs          Schema + privacy guard
   postbuild.mjs              Copies index.html → 404.html, ensures .nojekyll
 src/
-  components/                AppShell, Cover, charts, shared UI primitives (shadcn-style)
-  context/                   Data loader and global year filter
+  components/                AppShell, Cover (lazy artwork), charts, shared UI primitives (shadcn-style)
+  context/                   Data loader, lazy catalog loader, browser import, global year filter
   i18n/                      EN/FR dictionaries + provider
-  lib/                       Types, formatting, stats helpers, data schema helpers
-  pages/                     Overview, Timeline, TopCharts, Explorer, Habits, Wrapped
+  lib/
+    aggregate.mjs            Shared aggregation logic (Node scripts + in-browser import + mock)
+    browserImport.ts         Parse selected Spotify export files in the browser
+    spotifyImages.ts         Lazy oEmbed cover resolver + localStorage cache/rate-limit queue
+    ...                      Types, formatting, stats helpers
+  pages/                     Overview, Timeline, TopCharts, Explorer, Habits, Wrapped, Import
 ```
 
 ## Data schema (generated files)
 
 - `summary.json` — totals, profile, per-year summaries (top artist/track/album, peak day, counts)
 - `timeline.json` — daily, monthly, hourly and weekday aggregates
-- `artists.json`, `tracks.json`, `albums.json` — top entities with per-year `[msPlayed, plays]` maps, optional representative track `uri`, and optional Spotify `image` URL (real local builds; mock data has no URIs and uses generated covers)
+- `artists.json`, `tracks.json`, `albums.json` — small highlight lists for fast initial load (top entities with per-year `[msPlayed, plays]` maps, optional representative track `uri`, optional cached Spotify `image` URL)
+- `catalog-artists.json`, `catalog-tracks.json`, `catalog-albums.json` — complete catalogs of every track/artist/album ever played (lazy-loaded by Top charts and Explorer; generated for both mock and real data)
 - `habits.json` — platforms, countries (optional), reasons, shuffle/offline/incognito, sessions, streaks
 
 All timestamps from Spotify are UTC; the listening clock uses UTC hours.

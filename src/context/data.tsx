@@ -1,11 +1,26 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { DashboardData } from '@/lib/types'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { buildDashboardFromFiles, type ImportProgress } from '@/lib/browserImport'
+import type { CatalogKind, Catalogs, DashboardData } from '@/lib/types'
 
 interface DataContextValue {
   data: DashboardData | null
   loading: boolean
   error: string | null
   reload: () => void
+  /** True when data was imported client-side via the "Try your data" page. */
+  isBrowserImport: boolean
+  importFiles: (files: File[], onProgress?: (progress: ImportProgress) => void) => Promise<void>
+  clearLocalImport: () => void
+  loadCatalog: <K extends CatalogKind>(kind: K) => Promise<Catalogs[K]>
 }
 
 const DataContext = createContext<DataContextValue | null>(null)
@@ -21,12 +36,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [isBrowserImport, setIsBrowserImport] = useState(false)
   const [attempt, setAttempt] = useState(0)
+
+  const catalogCache = useRef<Partial<Catalogs>>({})
+  const catalogPromises = useRef<Partial<Record<CatalogKind, Promise<unknown>>>>({})
+
+  const resetCatalogCache = useCallback(() => {
+    catalogCache.current = {}
+    catalogPromises.current = {}
+  }, [])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError(null)
+    resetCatalogCache()
     Promise.all([
       fetchJson<DashboardData['summary']>('summary.json'),
       fetchJson<DashboardData['timeline']>('timeline.json'),
@@ -48,10 +73,67 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [attempt])
+  }, [attempt, resetCatalogCache])
 
   const reload = useCallback(() => setAttempt((a) => a + 1), [])
-  const value = useMemo(() => ({ data, loading, error, reload }), [data, loading, error, reload])
+
+  const importFiles = useCallback(
+    async (files: File[], onProgress?: (progress: ImportProgress) => void) => {
+      const imported = await buildDashboardFromFiles(files, onProgress)
+      resetCatalogCache()
+      setError(null)
+      setLoading(false)
+      setIsBrowserImport(true)
+      setData(imported)
+    },
+    [resetCatalogCache],
+  )
+
+  const clearLocalImport = useCallback(() => {
+    resetCatalogCache()
+    setIsBrowserImport(false)
+    setData(null)
+    setLoading(true)
+    setAttempt((a) => a + 1)
+  }, [resetCatalogCache])
+
+  const loadCatalog = useCallback(
+    async <K extends CatalogKind>(kind: K): Promise<Catalogs[K]> => {
+      const inMemory = data?.catalogs?.[kind]
+      if (inMemory) return inMemory
+      const cached = catalogCache.current[kind]
+      if (cached) return cached
+      const existing = catalogPromises.current[kind] as Promise<Catalogs[K]> | undefined
+      if (existing) return existing
+      const promise = fetchJson<{ all: Catalogs[K] }>(`catalog-${kind}.json`)
+        .then((json) => {
+          catalogCache.current[kind] = json.all
+          catalogPromises.current[kind] = undefined
+          return json.all
+        })
+        .catch((err: unknown) => {
+          catalogPromises.current[kind] = undefined
+          throw err
+        })
+      catalogPromises.current[kind] = promise
+      return promise
+    },
+    [data],
+  )
+
+  const value = useMemo(
+    () => ({
+      data,
+      loading,
+      error,
+      reload,
+      isBrowserImport,
+      importFiles,
+      clearLocalImport,
+      loadCatalog,
+    }),
+    [data, loading, error, reload, isBrowserImport, importFiles, clearLocalImport, loadCatalog],
+  )
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }

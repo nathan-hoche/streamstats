@@ -22,7 +22,7 @@
  */
 import { readFile, readdir, mkdir, writeFile, stat } from 'node:fs/promises'
 import path from 'node:path'
-import { aggregateEvents } from './lib/aggregate.mjs'
+import { aggregateEvents } from '../src/lib/aggregate.mjs'
 import { enrichImages } from './lib/enrich-images.mjs'
 
 const args = process.argv.slice(2)
@@ -207,6 +207,9 @@ const outputs = {
   'artists.json': { all: result.artists },
   'tracks.json': { all: result.tracks },
   'albums.json': { all: result.albums },
+  'catalog-artists.json': { all: result.catalogs.artists },
+  'catalog-tracks.json': { all: result.catalogs.tracks },
+  'catalog-albums.json': { all: result.catalogs.albums },
   'habits.json': result.habits,
 }
 for (const [name, data] of Object.entries(outputs)) {
@@ -218,17 +221,19 @@ const relOut = path.relative(process.cwd(), OUT_DIR) || '.'
 console.log(`Built sanitized data from ${files.length - skippedFiles} files:`)
 console.log(`  ${rawEvents.length} events (${duplicates} duplicates removed), ~${hours}h listened`)
 console.log(`  Countries ${includeCountries ? 'included' : 'excluded (use --include-countries to include)'}`)
-console.log(`  Wrote ${relOut}/{summary,timeline,artists,tracks,albums,habits}.json`)
+console.log(`  Full catalog: ${result.catalogs.tracks.length} tracks, ${result.catalogs.artists.length} artists, ${result.catalogs.albums.length} albums`)
+console.log(`  Wrote ${relOut}/{summary,timeline,artists,tracks,albums,catalog-*,habits}.json`)
 
-if (!noImages) {
-  try {
-    await enrichImages({ dataDir: OUT_DIR, cacheFile: path.resolve('data/image-cache.json') })
-  } catch (err) {
-    console.warn(`  Could not fetch Spotify cover images (${err.message}); showing generated covers instead.`)
-    console.warn('  Re-run `npm run enrich:images` later or pass --no-images to skip.')
-  }
+if (noImages) {
+  console.log('  Skipped attaching cached Spotify cover/artist images (--no-images); covers will load live in the browser.')
 } else {
-  console.log('  Skipped Spotify cover/artist image enrichment (--no-images).')
+  try {
+    // Attach any images already present in the local cache — never downloads anything here.
+    // All other covers/artist images are resolved lazily in the browser when displayed.
+    await enrichImages({ dataDir: OUT_DIR, cacheFile: path.resolve('data/image-cache.json'), offline: true })
+  } catch (err) {
+    console.warn(`  Could not attach cached images (${err.message}); covers will load live in the browser.`)
+  }
 }
 
 console.log('  Run `npm run dev` (or `npm run build`) — local data overrides the mock dataset automatically.')

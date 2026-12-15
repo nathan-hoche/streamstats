@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  Search,
+} from 'lucide-react'
 import { Cover } from '@/components/Cover'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -7,11 +15,12 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useDashboardData } from '@/context/data'
+import { useCatalog } from '@/context/catalog'
 import { useYear } from '@/context/year'
 import { useI18n } from '@/i18n'
 import { formatHours, formatNumber, normalizeText } from '@/lib/format'
-import { getEntityYear } from '@/lib/stats'
+import { getEntityYear, hasEntityYear } from '@/lib/stats'
+import type { Album, Artist, Track } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 type TabKey = 'tracks' | 'artists' | 'albums'
@@ -25,6 +34,7 @@ interface Row {
   album?: string
   coverSeed: string
   image?: string | null
+  uri?: string | null
   msPlayed: number
   plays: number
   tracks?: number
@@ -64,13 +74,13 @@ function SortHeader({
 }
 
 export function ExplorerPage() {
-  const data = useDashboardData()
   const { year } = useYear()
   const { locale, t } = useI18n()
   const [tab, setTab] = useState<TabKey>('tracks')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: 'hours', dir: 'desc' })
   const [page, setPage] = useState(1)
+  const { items: catalogItems, loading: catalogLoading, error: catalogError } = useCatalog(tab)
 
   useEffect(() => {
     setPage(1)
@@ -78,7 +88,8 @@ export function ExplorerPage() {
 
   const allRows = useMemo<Row[]>(() => {
     if (tab === 'tracks') {
-      return data.tracks.all
+      return ((catalogItems ?? []) as Track[])
+        .filter((tr) => hasEntityYear(tr, year))
         .map((tr) => {
           const stats = getEntityYear(tr, year)
           return {
@@ -88,14 +99,15 @@ export function ExplorerPage() {
             album: tr.album,
             coverSeed: `${tr.album} ${tr.artist}`,
             image: tr.image,
+            uri: tr.uri,
             msPlayed: stats.msPlayed,
             plays: stats.plays,
           }
         })
-        .filter((row) => row.msPlayed > 0)
     }
     if (tab === 'artists') {
-      return data.artists.all
+      return ((catalogItems ?? []) as Artist[])
+        .filter((a) => hasEntityYear(a, year))
         .map((a) => {
           const stats = getEntityYear(a, year)
           return {
@@ -104,14 +116,15 @@ export function ExplorerPage() {
             sub: a.topTrack ?? t('topCharts.artist'),
             coverSeed: a.name,
             image: a.image,
+            uri: a.uri,
             msPlayed: stats.msPlayed,
             plays: stats.plays,
             tracks: a.tracks,
           }
         })
-        .filter((row) => row.msPlayed > 0)
     }
-    return data.albums.all
+    return ((catalogItems ?? []) as Album[])
+      .filter((al) => hasEntityYear(al, year))
       .map((al) => {
         const stats = getEntityYear(al, year)
         return {
@@ -120,13 +133,13 @@ export function ExplorerPage() {
           sub: al.artist,
           coverSeed: `${al.title} ${al.artist}`,
           image: al.image,
+          uri: al.uri,
           msPlayed: stats.msPlayed,
           plays: stats.plays,
           tracks: al.tracks,
         }
       })
-      .filter((row) => row.msPlayed > 0)
-  }, [data, tab, year, t])
+  }, [catalogItems, tab, year, t])
 
   const filteredSorted = useMemo(() => {
     const query = normalizeText(search)
@@ -238,7 +251,22 @@ export function ExplorerPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {pageRows.length === 0 ? (
+            {catalogLoading ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={6} className="py-14 text-center text-sm text-muted">
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin text-accent-bright" />
+                    {t('common.loading')}
+                  </span>
+                </TableCell>
+              </TableRow>
+            ) : catalogError ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={6} className="py-14 text-center text-sm text-red-300">
+                  {catalogError}
+                </TableCell>
+              </TableRow>
+            ) : pageRows.length === 0 ? (
               <TableRow className="hover:bg-transparent">
                 <TableCell colSpan={6} className="py-14 text-center text-sm text-muted">
                   {t('common.noResults')}
@@ -252,7 +280,7 @@ export function ExplorerPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Cover seed={row.coverSeed} src={row.image} size="xs" />
+                      <Cover seed={row.coverSeed} src={row.image} uri={row.uri} size="xs" />
                       <div className="min-w-0">
                         <p className="max-w-[16rem] truncate text-sm font-semibold text-white sm:max-w-xs lg:max-w-md">
                           {row.name}

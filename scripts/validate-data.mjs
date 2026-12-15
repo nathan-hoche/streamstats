@@ -9,7 +9,17 @@ import path from 'node:path'
 
 const DATA_DIR = path.resolve('public/data')
 const LOCAL_DATA_DIR = path.resolve('data/generated')
-const REQUIRED_FILES = ['summary.json', 'timeline.json', 'artists.json', 'tracks.json', 'albums.json', 'habits.json']
+const REQUIRED_FILES = [
+  'summary.json',
+  'timeline.json',
+  'artists.json',
+  'tracks.json',
+  'albums.json',
+  'catalog-artists.json',
+  'catalog-tracks.json',
+  'catalog-albums.json',
+  'habits.json',
+]
 const FORBIDDEN_KEYS = new Set([
   'ip_addr',
   'ip',

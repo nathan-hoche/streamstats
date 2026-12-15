@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Music2 } from 'lucide-react'
+import { getCachedSpotifyCover, resolveSpotifyCover } from '@/lib/spotifyImages'
 import { cn, coverStyle } from '@/lib/utils'
 
 type CoverSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
@@ -17,16 +18,44 @@ interface CoverProps {
   size?: CoverSize
   className?: string
   icon?: boolean
-  /** Optional real artwork URL (Spotify album cover / artist photo). Falls back to the generated cover on error. */
+  /** Pre-resolved artwork URL (e.g. cached artist photo or cover art). */
   src?: string | null
+  /** Spotify URI (track or album) used to lazily resolve artwork on demand. */
+  uri?: string | null
 }
 
-/** Cover artwork with graceful fallback to a procedural gradient derived from a seed string. */
-export function Cover({ seed, size = 'sm', className, icon = false, src }: CoverProps) {
+/** Cover artwork with lazy Spotify resolution and graceful procedural gradient fallback. */
+export function Cover({ seed, size = 'sm', className, icon = false, src, uri }: CoverProps) {
   const style = coverStyle(seed)
+  const [runtimeSrc, setRuntimeSrc] = useState<string | null>(() =>
+    src ? null : getCachedSpotifyCover(uri),
+  )
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (src) {
+      setRuntimeSrc(null)
+      return
+    }
+    const cached = getCachedSpotifyCover(uri)
+    if (cached) {
+      setRuntimeSrc(cached)
+      return
+    }
+    setRuntimeSrc(null)
+    if (!uri) return
+    let cancelled = false
+    resolveSpotifyCover(uri).then((url) => {
+      if (!cancelled && url) setRuntimeSrc(url)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [src, uri])
+
+  const effectiveSrc = src || runtimeSrc
+  const showImage = Boolean(effectiveSrc && failedSrc !== effectiveSrc)
   const s = sizeClasses[size]
-  const showImage = Boolean(src && failedSrc !== src)
 
   return (
     <div
@@ -40,13 +69,13 @@ export function Cover({ seed, size = 'sm', className, icon = false, src }: Cover
     >
       {showImage ? (
         <img
-          src={src ?? undefined}
+          src={effectiveSrc ?? undefined}
           alt=""
           loading="lazy"
           draggable={false}
           referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover"
-          onError={() => setFailedSrc(src ?? null)}
+          onError={() => setFailedSrc(effectiveSrc ?? null)}
         />
       ) : (
         <>

@@ -7,7 +7,7 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { aggregateEvents } from './lib/aggregate.mjs'
+import { aggregateEvents } from '../src/lib/aggregate.mjs'
 
 const OUT_DIR = path.resolve('public/data')
 const SEED = 20261215
@@ -281,6 +281,9 @@ const files = {
   'artists.json': { all: result.artists },
   'tracks.json': { all: result.tracks },
   'albums.json': { all: result.albums },
+  'catalog-artists.json': { all: result.catalogs.artists },
+  'catalog-tracks.json': { all: result.catalogs.tracks },
+  'catalog-albums.json': { all: result.catalogs.albums },
   'habits.json': result.habits,
 }
 

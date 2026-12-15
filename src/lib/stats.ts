@@ -7,6 +7,12 @@ export function getEntityYear(entity: { msPlayed: number; plays: number; years: 
   return { msPlayed: entry[0], plays: entry[1] }
 }
 
+/** True when the entity has any listening entry for the selected year (or all years). */
+export function hasEntityYear(entity: { years: YearMap }, year: YearFilter): boolean {
+  if (year === 'all') return true
+  return Boolean(entity.years[String(year)])
+}
+
 export function sumHourly(timeline: Timeline, year: YearFilter): number[] {
   const hours = new Array<number>(24).fill(0)
   for (const row of timeline.hourly) {

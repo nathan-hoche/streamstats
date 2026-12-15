@@ -118,13 +118,24 @@ export interface Habits {
   countriesIncluded: boolean
 }
 
+export interface Catalogs {
+  artists: Artist[]
+  tracks: Track[]
+  albums: Album[]
+}
+
+export type CatalogKind = keyof Catalogs
+
 export interface DashboardData {
   summary: Summary
   timeline: Timeline
+  /** Small highlight lists used by the overview and wrapped pages. */
   artists: { all: Artist[] }
   tracks: { all: Track[] }
   albums: { all: Album[] }
   habits: Habits
+  /** Complete catalogs (all tracks/artists/albums). Present for in-browser imports. */
+  catalogs?: Catalogs
 }
 
 export type YearFilter = number | 'all'

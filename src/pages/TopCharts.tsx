@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Clock, Headphones } from 'lucide-react'
+import { Clock, Headphones, Loader2 } from 'lucide-react'
 import { Cover } from '@/components/Cover'
 import { PageHeader } from '@/components/PageHeader'
 import { Badge } from '@/components/ui/badge'
@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useDashboardData } from '@/context/data'
+import { useCatalog } from '@/context/catalog'
 import { useYear } from '@/context/year'
 import { useI18n } from '@/i18n'
 import { formatHours, formatNumber, formatPercent } from '@/lib/format'
-import { getEntityYear } from '@/lib/stats'
+import { getEntityYear, hasEntityYear } from '@/lib/stats'
+import type { Album, Artist, Track } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 type TabKey = 'artists' | 'tracks' | 'albums'
@@ -23,6 +24,7 @@ interface ChartItem {
   sub: string
   coverSeed: string
   image?: string | null
+  uri?: string | null
   msPlayed: number
   plays: number
   skipped?: number
@@ -31,12 +33,12 @@ interface ChartItem {
 const PAGE_STEP = 25
 
 export function TopChartsPage() {
-  const data = useDashboardData()
   const { year } = useYear()
   const { locale, t } = useI18n()
   const [tab, setTab] = useState<TabKey>('tracks')
   const [metric, setMetric] = useState<Metric>('hours')
   const [limit, setLimit] = useState(PAGE_STEP)
+  const { items: catalogItems, loading: catalogLoading, error: catalogError } = useCatalog(tab)
 
   useEffect(() => {
     setLimit(PAGE_STEP)
@@ -44,7 +46,8 @@ export function TopChartsPage() {
 
   const items = useMemo<ChartItem[]>(() => {
     if (tab === 'artists') {
-      return data.artists.all
+      return ((catalogItems ?? []) as Artist[])
+        .filter((a) => hasEntityYear(a, year))
         .map((a) => {
           const stats = getEntityYear(a, year)
           return {
@@ -55,15 +58,16 @@ export function TopChartsPage() {
               : t('topCharts.trackCount', { count: a.tracks }),
             coverSeed: a.name,
             image: a.image,
+            uri: a.uri,
             msPlayed: stats.msPlayed,
             plays: stats.plays,
           }
         })
-        .filter((item) => item.msPlayed > 0)
         .sort((a, b) => (metric === 'hours' ? b.msPlayed - a.msPlayed : b.plays - a.plays))
     }
     if (tab === 'tracks') {
-      return data.tracks.all
+      return ((catalogItems ?? []) as Track[])
+        .filter((tr) => hasEntityYear(tr, year))
         .map((tr) => {
           const stats = getEntityYear(tr, year)
           return {
@@ -72,15 +76,16 @@ export function TopChartsPage() {
             sub: `${tr.artist} · ${tr.album}`,
             coverSeed: `${tr.album} ${tr.artist}`,
             image: tr.image,
+            uri: tr.uri,
             msPlayed: stats.msPlayed,
             plays: stats.plays,
             skipped: tr.skipped,
           }
         })
-        .filter((item) => item.msPlayed > 0)
         .sort((a, b) => (metric === 'hours' ? b.msPlayed - a.msPlayed : b.plays - a.plays))
     }
-    return data.albums.all
+    return ((catalogItems ?? []) as Album[])
+      .filter((al) => hasEntityYear(al, year))
       .map((al) => {
         const stats = getEntityYear(al, year)
         return {
@@ -89,13 +94,13 @@ export function TopChartsPage() {
           sub: `${al.artist} · ${t('topCharts.trackCount', { count: al.tracks })}`,
           coverSeed: `${al.title} ${al.artist}`,
           image: al.image,
+          uri: al.uri,
           msPlayed: stats.msPlayed,
           plays: stats.plays,
         }
       })
-      .filter((item) => item.msPlayed > 0)
       .sort((a, b) => (metric === 'hours' ? b.msPlayed - a.msPlayed : b.plays - a.plays))
-  }, [data, tab, metric, year, t])
+  }, [catalogItems, tab, metric, year, t])
 
   const podium = items.slice(0, 3)
   const rest = items.slice(3, limit)
@@ -142,7 +147,14 @@ export function TopChartsPage() {
         </div>
       </div>
 
-      {items.length === 0 ? (
+      {catalogLoading ? (
+        <Card className="flex items-center justify-center gap-3 p-12 text-sm text-muted">
+          <Loader2 className="h-4 w-4 animate-spin text-accent-bright" />
+          {t('common.loading')}
+        </Card>
+      ) : catalogError ? (
+        <Card className="p-12 text-center text-sm text-red-300">{catalogError}</Card>
+      ) : items.length === 0 ? (
         <Card className="p-12 text-center text-sm text-muted">{t('overview.emptyYear')}</Card>
       ) : (
         <>
@@ -169,7 +181,7 @@ export function TopChartsPage() {
                       </span>
                     )}
                   </div>
-                  <Cover seed={item.coverSeed} src={item.image} size="lg" />
+                  <Cover seed={item.coverSeed} src={item.image} uri={item.uri} size="lg" />
                   <p className="mt-4 truncate text-lg font-bold tracking-tight" title={item.name}>
                     {item.name}
                   </p>
@@ -216,7 +228,7 @@ export function TopChartsPage() {
                       <span className="w-6 shrink-0 text-center text-sm font-bold tabular-nums text-subtle">
                         {rank}
                       </span>
-                      <Cover seed={item.coverSeed} src={item.image} size="sm" />
+                      <Cover seed={item.coverSeed} src={item.image} uri={item.uri} size="sm" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-3 sm:hidden">
                           <p className="truncate text-sm font-semibold">{item.name}</p>
