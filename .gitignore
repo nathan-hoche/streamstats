@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Raw Spotify exports — never commit these (they contain IP addresses, locations, etc.)
+/data/
+Spotify Extended Streaming History/
+Spotify Technical Log Information/
+Streaming_History_*.json
+my_spotify_data/
+*.spotify-export.zip
