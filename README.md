@@ -143,21 +143,6 @@ Fields normalized by the pipeline: timestamp, play duration, track/artist/album 
 URI (for links), normalized platform category, skip/shuffle/offline flags, and end/start reason.
 Duplicate events across boundary windows are removed on `(ts, uri, ms_played, platform)`.
 
-## Deploying to GitHub Pages
-
-1. Create a public GitHub repository and push this project to `main`.
-2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. The workflow in `.github/workflows/deploy.yml` runs on every push to `main`:
-   - installs dependencies,
-   - validates the data,
-   - builds with `BASE_PATH=/<repo-name>/` (required for project pages),
-   - publishes `dist/` to GitHub Pages.
-4. Your site will be available at `https://<username>.github.io/<repo-name>/`.
-
-`dist/404.html` is a copy of `index.html` so deep links work on GitHub Pages, and `public/.nojekyll`
-prevents Jekyll from stripping assets. Set `VITE_REPO_URL` (or use the workflow default) to change the
-GitHub icon link.
-
 ## Project structure
 
 ```
@@ -229,5 +214,6 @@ The repo is ready to be switched to public:
    git status
    ```
 2. On GitHub open **Settings → General → Danger Zone → Change repository visibility → Make public**.
-3. In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow deploys the mock demo automatically on every push to `main` (including the **Try your data** page where visitors can load their own export client-side).
-4. Keep the footer credits/disclaimer visible and link back to the LICENSE and README when sharing the project.
+3. In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow in `.github/workflows/deploy.yml` runs on every push to `main`: it installs dependencies, validates the data, computes the base path automatically, builds the site with the committed mock dataset, and publishes `dist/` to GitHub Pages.
+4. The site will be available at `https://<username>.github.io/<repo-name>/`. `dist/404.html` mirrors `index.html` so deep links work, and `public/.nojekyll` prevents Jekyll from stripping assets. Set `VITE_REPO_URL` to override the GitHub icon link if needed.
+5. Keep the footer credits/disclaimer visible and link back to the LICENSE and README when sharing the project.
