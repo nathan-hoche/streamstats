@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Music2 } from 'lucide-react'
 import { cn, coverStyle } from '@/lib/utils'
 
@@ -16,12 +17,17 @@ interface CoverProps {
   size?: CoverSize
   className?: string
   icon?: boolean
+  /** Optional real artwork URL (Spotify album cover / artist photo). Falls back to the generated cover on error. */
+  src?: string | null
 }
 
-/** Procedural album-art-style square derived from a seed string. */
-export function Cover({ seed, size = 'sm', className, icon = false }: CoverProps) {
+/** Cover artwork with graceful fallback to a procedural gradient derived from a seed string. */
+export function Cover({ seed, size = 'sm', className, icon = false, src }: CoverProps) {
   const style = coverStyle(seed)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const s = sizeClasses[size]
+  const showImage = Boolean(src && failedSrc !== src)
+
   return (
     <div
       className={cn(
@@ -32,20 +38,34 @@ export function Cover({ seed, size = 'sm', className, icon = false }: CoverProps
       style={{ background: style.background }}
       aria-hidden="true"
     >
-      <div
-        className="absolute -right-1/4 -top-1/4 h-3/4 w-3/4 rounded-full opacity-40 blur-md"
-        style={{ background: style.accent }}
-      />
-      <div className="absolute -bottom-1/3 -left-1/4 h-2/3 w-2/3 rounded-full bg-black/25 blur-sm" />
-      <div className="absolute inset-0 flex items-center justify-center">
-        {icon ? (
-          <Music2 className={cn(s.icon, 'text-white/80 drop-shadow')} />
-        ) : (
-          <span className={cn(s.text, 'font-extrabold tracking-tight text-white/90 drop-shadow-sm')}>
-            {style.initials}
-          </span>
-        )}
-      </div>
+      {showImage ? (
+        <img
+          src={src ?? undefined}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover"
+          onError={() => setFailedSrc(src ?? null)}
+        />
+      ) : (
+        <>
+          <div
+            className="absolute -right-1/4 -top-1/4 h-3/4 w-3/4 rounded-full opacity-40 blur-md"
+            style={{ background: style.accent }}
+          />
+          <div className="absolute -bottom-1/3 -left-1/4 h-2/3 w-2/3 rounded-full bg-black/25 blur-sm" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            {icon ? (
+              <Music2 className={cn(s.icon, 'text-white/80 drop-shadow')} />
+            ) : (
+              <span className={cn(s.text, 'font-extrabold tracking-tight text-white/90 drop-shadow-sm')}>
+                {style.initials}
+              </span>
+            )}
+          </div>
+        </>
+      )}
     </div>
   )
 }

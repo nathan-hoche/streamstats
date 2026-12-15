@@ -239,11 +239,15 @@ export function aggregateEvents(rawEvents, options) {
     yearSets.albums.add(albumKey)
   }
 
-  // Best track per artist (for artist cards / wrapped)
+  // Best track per artist / album (for cards, wrapped and cover-art enrichment)
   const bestTrackByArtist = new Map()
+  const bestTrackByAlbum = new Map()
   for (const track of trackMap.values()) {
-    const cur = bestTrackByArtist.get(track.artistKey)
-    if (!cur || track.ms > cur.ms) bestTrackByArtist.set(track.artistKey, track)
+    const curArtist = bestTrackByArtist.get(track.artistKey)
+    if (!curArtist || track.ms > curArtist.ms) bestTrackByArtist.set(track.artistKey, track)
+    const albumKey = `${track.album.toLowerCase()}||${track.artistKey}`
+    const curAlbum = bestTrackByAlbum.get(albumKey)
+    if (!curAlbum || track.ms > curAlbum.ms) bestTrackByAlbum.set(albumKey, track)
   }
 
   // Per-year top lists for selection coverage and wrapped/summary
@@ -283,6 +287,7 @@ export function aggregateEvents(rawEvents, options) {
       plays: a.plays,
       tracks: a.tracks.size,
       topTrack: bestTrackByArtist.get(a.name.toLowerCase())?.title ?? null,
+      uri: bestTrackByArtist.get(a.name.toLowerCase())?.uri ?? null,
       years: yearsToObject(a.years),
     }))
 
@@ -329,6 +334,7 @@ export function aggregateEvents(rawEvents, options) {
       msPlayed: Math.round(a.ms),
       plays: a.plays,
       tracks: a.tracks.size,
+      uri: bestTrackByAlbum.get(`${a.title.toLowerCase()}||${a.artistKey}`)?.uri ?? null,
       years: yearsToObject(a.years),
     }))
 

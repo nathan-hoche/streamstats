@@ -12,17 +12,23 @@
  * automatically prefers ./data/generated/ over the committed mock data in
  * ./public/data/, so raw exports never need to touch tracked files.
  *
+ * By default it also enriches album covers and artist photos from Spotify's
+ * public oEmbed endpoints (no API key needed, cached in data/image-cache.json).
+ * Pass --no-images to skip that network step.
+ *
  * You can also pass an explicit folder:
  *   node scripts/build-data.mjs "/path/to/Spotify Extended Streaming History" \
- *     [--include-countries] [--name "Your Name"] [--out data/generated]
+ *     [--include-countries] [--name "Your Name"] [--out data/generated] [--no-images]
  */
 import { readFile, readdir, mkdir, writeFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { aggregateEvents } from './lib/aggregate.mjs'
+import { enrichImages } from './lib/enrich-images.mjs'
 
 const args = process.argv.slice(2)
 const inputArg = args.find((a) => !a.startsWith('--') && args[args.indexOf(a) - 1] !== '--name' && args[args.indexOf(a) - 1] !== '--out')
 const includeCountries = args.includes('--include-countries')
+const noImages = args.includes('--no-images')
 const nameIdx = args.indexOf('--name')
 const profileName = nameIdx >= 0 ? args[nameIdx + 1] : 'Spotify Listener'
 const outIdx = args.indexOf('--out')
@@ -213,5 +219,17 @@ console.log(`Built sanitized data from ${files.length - skippedFiles} files:`)
 console.log(`  ${rawEvents.length} events (${duplicates} duplicates removed), ~${hours}h listened`)
 console.log(`  Countries ${includeCountries ? 'included' : 'excluded (use --include-countries to include)'}`)
 console.log(`  Wrote ${relOut}/{summary,timeline,artists,tracks,albums,habits}.json`)
+
+if (!noImages) {
+  try {
+    await enrichImages({ dataDir: OUT_DIR, cacheFile: path.resolve('data/image-cache.json') })
+  } catch (err) {
+    console.warn(`  Could not fetch Spotify cover images (${err.message}); showing generated covers instead.`)
+    console.warn('  Re-run `npm run enrich:images` later or pass --no-images to skip.')
+  }
+} else {
+  console.log('  Skipped Spotify cover/artist image enrichment (--no-images).')
+}
+
 console.log('  Run `npm run dev` (or `npm run build`) — local data overrides the mock dataset automatically.')
 console.log('  Your raw export and data/generated/ are gitignored; the committed public/data/ stays mock.')

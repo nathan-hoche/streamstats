@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "generate:mock": "node scripts/generate-mock-data.mjs",
     "build:data": "node scripts/build-data.mjs",
+    "enrich:images": "node scripts/enrich-images.mjs",
     "validate:data": "node scripts/validate-data.mjs"
   },
   "dependencies": {

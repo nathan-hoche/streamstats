@@ -158,7 +158,7 @@ export function WrappedPage() {
               </p>
               {stats.topArtist && (
                 <div className="mt-5 flex flex-col">
-                  <Cover seed={stats.topArtist.name} size="xl" />
+                  <Cover seed={stats.topArtist.name} src={stats.topArtist.image} size="xl" />
                   <p className="mt-3 text-2xl font-extrabold tracking-tight">{stats.topArtist.name}</p>
                   <p className="mt-1 text-xs text-white/70">
                     {formatHours(stats.topArtist.msPlayed, locale, { decimals: 0 })} ·{' '}
@@ -176,7 +176,11 @@ export function WrappedPage() {
               </p>
               {stats.topTrack && (
                 <div className="mt-4 flex flex-col">
-                  <Cover seed={`${stats.topTrack.album} ${stats.topTrack.artist}`} size="xl" />
+                  <Cover
+                    seed={`${stats.topTrack.album} ${stats.topTrack.artist}`}
+                    src={stats.topTrack.image}
+                    size="xl"
+                  />
                   <p className="mt-3 truncate text-xl font-extrabold tracking-tight">
                     {stats.topTrack.title}
                   </p>
@@ -195,7 +199,11 @@ export function WrappedPage() {
               </p>
               {stats.topAlbum && (
                 <div className="mt-4 flex flex-col">
-                  <Cover seed={`${stats.topAlbum.title} ${stats.topAlbum.artist}`} size="xl" />
+                  <Cover
+                    seed={`${stats.topAlbum.title} ${stats.topAlbum.artist}`}
+                    src={stats.topAlbum.image}
+                    size="xl"
+                  />
                   <p className="mt-3 truncate text-xl font-extrabold tracking-tight">
                     {stats.topAlbum.title}
                   </p>
@@ -288,7 +296,7 @@ export function WrappedPage() {
                       <span className="w-4 text-center text-xs font-bold tabular-nums text-subtle">
                         {index + 1}
                       </span>
-                      <Cover seed={`${track.album} ${track.artist}`} size="xs" />
+                      <Cover seed={`${track.album} ${track.artist}`} src={track.image} size="xs" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{track.title}</p>
                         <p className="truncate text-xs text-muted">{track.artist}</p>
@@ -325,7 +333,7 @@ export function WrappedPage() {
                       <span className="w-4 text-center text-xs font-bold tabular-nums text-subtle">
                         {index + 1}
                       </span>
-                      <Cover seed={artist.name} size="xs" />
+                      <Cover seed={artist.name} src={artist.image} size="xs" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{artist.name}</p>
                         <p className="truncate text-xs text-muted">

@@ -24,6 +24,7 @@ interface Row {
   sub: string
   album?: string
   coverSeed: string
+  image?: string | null
   msPlayed: number
   plays: number
   tracks?: number
@@ -86,6 +87,7 @@ export function ExplorerPage() {
             sub: tr.artist,
             album: tr.album,
             coverSeed: `${tr.album} ${tr.artist}`,
+            image: tr.image,
             msPlayed: stats.msPlayed,
             plays: stats.plays,
           }
@@ -101,6 +103,7 @@ export function ExplorerPage() {
             name: a.name,
             sub: a.topTrack ?? t('topCharts.artist'),
             coverSeed: a.name,
+            image: a.image,
             msPlayed: stats.msPlayed,
             plays: stats.plays,
             tracks: a.tracks,
@@ -116,6 +119,7 @@ export function ExplorerPage() {
           name: al.title,
           sub: al.artist,
           coverSeed: `${al.title} ${al.artist}`,
+          image: al.image,
           msPlayed: stats.msPlayed,
           plays: stats.plays,
           tracks: al.tracks,
@@ -248,7 +252,7 @@ export function ExplorerPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Cover seed={row.coverSeed} size="xs" />
+                      <Cover seed={row.coverSeed} src={row.image} size="xs" />
                       <div className="min-w-0">
                         <p className="max-w-[16rem] truncate text-sm font-semibold text-white sm:max-w-xs lg:max-w-md">
                           {row.name}

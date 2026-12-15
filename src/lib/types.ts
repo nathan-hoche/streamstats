@@ -74,6 +74,8 @@ export interface Artist {
   plays: number
   tracks: number
   topTrack: string | null
+  uri?: string | null
+  image?: string | null
   years: YearMap
 }
 
@@ -83,6 +85,7 @@ export interface Track {
   artist: string
   album: string
   uri: string | null
+  image?: string | null
   msPlayed: number
   plays: number
   skipped: number
@@ -96,6 +99,8 @@ export interface Album {
   msPlayed: number
   plays: number
   tracks: number
+  uri?: string | null
+  image?: string | null
   years: YearMap
 }
 

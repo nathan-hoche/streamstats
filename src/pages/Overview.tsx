@@ -257,7 +257,7 @@ export function OverviewPage() {
                     <span className="w-4 shrink-0 text-center text-xs font-bold tabular-nums text-subtle">
                       {index + 1}
                     </span>
-                    <Cover seed={artist.name} size="xs" />
+                    <Cover seed={artist.name} src={artist.image} size="xs" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="truncate text-sm font-semibold text-white group-hover:text-accent-bright">
@@ -321,7 +321,11 @@ export function OverviewPage() {
                   className="group relative flex flex-col rounded-2xl border border-transparent bg-surface/60 p-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-white/[0.08] hover:bg-surface-2"
                 >
                   <div className="relative mb-3">
-                    <Cover seed={`${track.album} ${track.artist}`} className="aspect-square h-auto w-full" />
+                    <Cover
+                      seed={`${track.album} ${track.artist}`}
+                      src={track.image}
+                      className="aspect-square h-auto w-full"
+                    />
                     <span className="absolute left-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-[11px] font-bold text-white backdrop-blur">
                       {index + 1}
                     </span>

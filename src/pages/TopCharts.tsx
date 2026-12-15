@@ -22,6 +22,7 @@ interface ChartItem {
   name: string
   sub: string
   coverSeed: string
+  image?: string | null
   msPlayed: number
   plays: number
   skipped?: number
@@ -53,6 +54,7 @@ export function TopChartsPage() {
               ? t('topCharts.topTrack', { track: a.topTrack })
               : t('topCharts.trackCount', { count: a.tracks }),
             coverSeed: a.name,
+            image: a.image,
             msPlayed: stats.msPlayed,
             plays: stats.plays,
           }
@@ -69,6 +71,7 @@ export function TopChartsPage() {
             name: tr.title,
             sub: `${tr.artist} · ${tr.album}`,
             coverSeed: `${tr.album} ${tr.artist}`,
+            image: tr.image,
             msPlayed: stats.msPlayed,
             plays: stats.plays,
             skipped: tr.skipped,
@@ -85,6 +88,7 @@ export function TopChartsPage() {
           name: al.title,
           sub: `${al.artist} · ${t('topCharts.trackCount', { count: al.tracks })}`,
           coverSeed: `${al.title} ${al.artist}`,
+          image: al.image,
           msPlayed: stats.msPlayed,
           plays: stats.plays,
         }
@@ -165,7 +169,7 @@ export function TopChartsPage() {
                       </span>
                     )}
                   </div>
-                  <Cover seed={item.coverSeed} size="lg" />
+                  <Cover seed={item.coverSeed} src={item.image} size="lg" />
                   <p className="mt-4 truncate text-lg font-bold tracking-tight" title={item.name}>
                     {item.name}
                   </p>
@@ -212,7 +216,7 @@ export function TopChartsPage() {
                       <span className="w-6 shrink-0 text-center text-sm font-bold tabular-nums text-subtle">
                         {rank}
                       </span>
-                      <Cover seed={item.coverSeed} size="sm" />
+                      <Cover seed={item.coverSeed} src={item.image} size="sm" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-3 sm:hidden">
                           <p className="truncate text-sm font-semibold">{item.name}</p>
