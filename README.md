@@ -2,8 +2,8 @@
 
 A fully static, Spotify-inspired dashboard for exploring an extended Spotify streaming history.
 Built with **Vite + React + TypeScript + Tailwind CSS v4 + shadcn-style components + Recharts**, with
-**English / French** support and a **deterministic mock dataset** so the public repository contains
-no personal listening data.
+**English / French** support and a **deterministic demo dataset** built from real music metadata but
+simulated listening events, so the public repository contains no personal listening data.
 
 > Unofficial project — not affiliated with Spotify.
 
@@ -16,7 +16,8 @@ no personal listening data.
 - **Habits & devices** — skip rate, shuffle/offline/incognito shares, sessions, streak stats, platforms, listening locations (optional), how tracks end
 - **Year in review** — Wrapped-style yearly recap cards + top 5 tracks/artists
 - **Try your data** — live browser import: visitors can load their own Spotify export directly on the static site, processed 100% in-browser
-- **Real Spotify artwork on demand** — album covers and artist photos are resolved lazily when displayed (public oEmbed, no API key), cached locally, with procedural gradient fallback
+- **Real artwork on demand** — album covers and artist photos are resolved lazily when displayed (public Spotify oEmbed for real exports, cached locally), with procedural gradient fallback
+- **Realistic demo** — the committed mock dataset simulates a listening history over **real music metadata** (97 real artists, 572 albums, 1,715 tracks with real album covers and artist photos from Deezer's public API); the stats themselves are fictional
 - **Global year filter** and **EN / FR language switch** (persisted in `localStorage`)
 
 ## Get started
@@ -98,7 +99,8 @@ npm run preview
 | `npm run dev` | Start Vite dev server |
 | `npm run build` | Type-check, build static site, create `dist/404.html` for GitHub Pages routing |
 | `npm run preview` | Preview production build |
-| `npm run generate:mock` | Regenerate the deterministic mock dataset in `public/data/` |
+| `npm run generate:mock` | Regenerate the deterministic mock dataset in `public/data/` using the committed real-music metadata snapshot (offline) |
+| `npm run fetch:mock-catalog` | Optional: refresh `scripts/mock-catalog.json` from Deezer's public API (real artist/album/track metadata + artwork URLs) |
 | `npm run build:data` | Auto-detect a Spotify export inside `data/` (or pass `-- "<folder>"`), sanitize + deduplicate, write full catalogs + highlights to `data/generated/`, and attach any cached images offline |
 | `npm run enrich:images` | Optional: prefetch Spotify album covers / artist photos for the top highlight lists into `data/image-cache.json` (no API key; not needed for lazy browser covers) |
 | `npm run validate:data` | Schema + privacy guard for `public/data/*.json` and, when present, `data/generated/*.json` (runs in CI) |
@@ -107,7 +109,7 @@ npm run preview
 
 The public repository only ever contains **aggregated, sanitized JSON** in `public/data/`:
 
-- The committed dataset is **mock data** (fictional artists, tracks, albums, countries, etc.).
+- The committed dataset is **mock data**: a simulated listening history (fictional plays, dates, platforms, countries) built from a snapshot of real public music metadata (`scripts/mock-catalog.json`: artist/album/track names, durations and artwork URLs). No personal Spotify data is included.
 - Raw Spotify exports are **gitignored** under `/data/` (plus `my_spotify_data/`, `Streaming_History_*.json`, `Spotify Extended Streaming History/`, `Spotify Technical Log Information/`).
 - Locally built real aggregates go to `data/generated/`, which is also gitignored. The committed `public/data/` is never modified by `build:data`.
 - `scripts/validate-data.mjs` fails if forbidden raw fields (`ip_addr`, `conn_country`, episode/audiobook metadata, emails, tokens…) appear in `public/data/` or `data/generated/`.
@@ -149,7 +151,9 @@ public/data/                 Committed mock aggregates (fictional), incl. full m
 data/                        Gitignored: drop your raw Spotify export here
   generated/                 Gitignored: sanitized aggregates + full catalogs built from your export
 scripts/
-  generate-mock-data.mjs     Deterministic fictional dataset generator
+  mock-catalog.json          Committed snapshot of real music metadata + artwork URLs
+  fetch-mock-catalog.mjs     Optional Deezer public API catalog fetcher
+  generate-mock-data.mjs     Deterministic simulated listening-history generator
   build-data.mjs             Sanitizing pipeline for real Spotify exports (uses src/lib/aggregate.mjs)
   enrich-images.mjs          Optional cached cover/artist-photo prefetch for top highlights
   lib/enrich-images.mjs      Shared cache-based image attachment

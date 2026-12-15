@@ -1,16 +1,24 @@
 #!/usr/bin/env node
 /**
- * Generates a deterministic, fictional listening history and aggregates it
- * into public/data/*.json. No real person's data is involved.
+ * Generates a deterministic, fictional listening history using real music
+ * metadata from scripts/mock-catalog.json (real artists, albums, tracks,
+ * durations, album covers and artist photos fetched from Deezer's public API).
+ *
+ * The listening events themselves are completely simulated — no real person's
+ * streaming history is involved.
  *
  * Usage: node scripts/generate-mock-data.mjs
  */
+import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { aggregateEvents } from '../src/lib/aggregate.mjs'
 
 const OUT_DIR = path.resolve('public/data')
-const SEED = 20261215
+const SEED = 20261216
+const CATALOG = JSON.parse(
+  readFileSync(new URL('./mock-catalog.json', import.meta.url), 'utf8'),
+)
 
 function mulberry32(seed) {
   let a = seed >>> 0
@@ -25,7 +33,7 @@ function mulberry32(seed) {
 const rng = mulberry32(SEED)
 const rand = () => rng()
 const randInt = (min, max) => Math.floor(rand() * (max - min + 1)) + min
-const pick = (arr) => arr[Math.floor(rand() * arr.length)]
+
 function weightedPick(items, weightOf) {
   let total = 0
   const weights = items.map((it) => {
@@ -41,38 +49,6 @@ function weightedPick(items, weightOf) {
   return items[items.length - 1]
 }
 
-const ARTIST_NAMES = [
-  'Nova Waves', 'Lunar Arcade', 'Mila Sol', 'The Velvet Static', 'Kaito Drift', 'Sable & Co',
-  'Neon Orchard', 'Iris Bloom', 'Casa Lumen', 'Marcel & The Tides', 'Peach Static', 'Onyx Youth',
-  'Léa Verne', 'Static Bloom', 'Golden Hour Club', 'Wren', 'Low Tide Radio', 'Atlas June',
-  'Sienna Vale', 'Echo Park', 'Violet Cinema', 'Harbor Lights', 'The Paper Moons', 'Cosmo Daze',
-  'Nuit Blanche', 'Amber Run', 'Salty Hearts', 'Juniper Fox', 'Blue Motel', 'Lévitation',
-  'Sunset Cartel', 'Mirage Club', 'Polaroid Summer', 'Tessellate', 'Halcyon Days', 'Ocean Child',
-  'Palm Static', 'Velours', 'Electric Fern', "Kepler's Dream", 'Mellow Drama', 'Silver Kite',
-  'Sora', 'Matin Calme', 'The Night Owls', 'Cactus Club', 'Lune Rouge', 'Daydreamer',
-]
-
-const ALBUM_NAMES = [
-  'Midnight Cinema', 'Golden Static', 'Soft Focus', 'After Hours', 'Paper Sun', 'Neon Tides',
-  'Blue Hour', 'Slow Motion', 'Velvet Skies', 'Echoes', 'Parallel Lines', 'Late Summer',
-  'Low Light', 'Mirage', 'Saudade', 'Open Roads', 'Silver Lining', 'Night Swim', 'Daybreak',
-  'Fever Dream', 'Lucid', 'Horizon', 'Sundial', 'Polaroid', 'Other Side', 'Warm Static',
-  'Little Revolutions', 'Electric Bloom', 'Coastline', 'Quiet Hours',
-]
-
-const TITLE_A = [
-  'Slow', 'Burning', 'Midnight', 'Neon', 'Paper', 'Golden', 'Silent', 'Velvet', 'Dancing',
-  'Lost', 'Wild', 'Afterglow', 'Oceans', 'Runaway', 'Daydream', 'Echo', 'Fading', 'Electric',
-  'Summer', 'Rain', 'Honey', 'Hollow', 'Crystal', 'Fever', 'Northern', 'Lazy', 'Floating',
-  'Stolen', 'Bright', 'Hazy', 'Modern', 'Fading', 'City', 'Salt', 'Glass', 'Pastel',
-]
-const TITLE_B = [
-  'Hearts', 'Lights', 'Dreams', 'Nights', 'Waves', 'Streets', 'Fire', 'Skies', 'Hours',
-  'Signals', 'Motion', 'Memory', 'Weather', 'Gardens', 'Static', 'Cinema', 'Tides', 'Ghosts',
-  'Rivers', 'Rooms', 'Summer', 'Wires', 'Horizons', 'Mirage', 'Eyes', 'Bones', 'Radio',
-  'Silhouette', 'Skyline', 'Letters',
-]
-
 function noise(str) {
   let h = 2166136261
   for (let i = 0; i < str.length; i++) {
@@ -82,60 +58,51 @@ function noise(str) {
   return (h >>> 0) / 4294967295
 }
 
-const FIRST_NAMES = [
-  'Mika', 'Juno', 'Lior', 'Noé', 'Sami', 'Tessa', 'Elio', 'Nora', 'Romy', 'Yael', 'Cleo', 'Milo',
-  'Inès', 'Luca', 'Zoé', 'Aris', 'Nell', 'Ivo', 'Maya', 'Sacha', 'Lou', 'Nino', 'Alba', 'Cyan',
-  'Théo', 'Ida', 'Rémi', 'June', 'Soline', 'Marceau', 'Naïa', 'Eliott',
-]
-const LAST_NAMES = [
-  'Vale', 'Mira', 'Solace', 'Harbor', 'Rivers', 'Bloom', 'Lake', 'Fable', 'North', 'Moss', 'Skye',
-  'Haze', 'Lane', 'Dune', 'Vega', 'Kite', 'Noir', 'Solis',
-]
-const extraNames = []
-for (let i = 0; i < 72; i++) {
-  const first = FIRST_NAMES[i % FIRST_NAMES.length]
-  const last =
-    LAST_NAMES[(i * 7 + Math.floor(i / FIRST_NAMES.length) * 3) % LAST_NAMES.length]
-  const name = `${first} ${last}`
-  if (!ARTIST_NAMES.includes(name) && !extraNames.includes(name)) extraNames.push(name)
-}
-const ALL_ARTIST_NAMES = [...ARTIST_NAMES, ...extraNames]
-
-// Build a fictional catalog with heavy-tail artist popularity.
-const artists = ALL_ARTIST_NAMES.map((name, index) => {
-  const rank = index + 1
-  const baseWeight = 1 / Math.pow(rank, 0.55)
-  const trend = 0.35 + rand() * 1.0
-  const peakYear = randInt(2020, 2026)
-  const albums = []
-  const albumCount = randInt(3, 5)
-  const usedAlbumNames = new Set()
-  for (let a = 0; a < albumCount; a++) {
-    let albumTitle
-    do {
-      albumTitle = pick(ALBUM_NAMES)
-    } while (usedAlbumNames.has(albumTitle))
-    usedAlbumNames.add(albumTitle)
-    const trackCount = randInt(5, 8)
-    const tracks = []
-    const usedTitles = new Set()
-    for (let t = 0; t < trackCount; t++) {
-      let title
-      do {
-        title = rand() < 0.6 ? `${pick(TITLE_A)} ${pick(TITLE_B)}` : `${pick(TITLE_B)} of ${pick(TITLE_A)}`
-      } while (usedTitles.has(title))
-      usedTitles.add(title)
-      const durationMs = randInt(145, 285) * 1000
-      tracks.push({
-        title,
-        durationMs,
-        weight: 0.4 + rand() * 1.6 + (t === 0 ? 0.8 : 0),
+// Build simulation artists from the real-music metadata snapshot.
+const artists = CATALOG.artists
+  .map((artist) => {
+    const baseWeight = Math.pow(Math.max(Number(artist.fans) || 1000, 1000), 0.22)
+    const trend = 0.35 + rand() * 1.0
+    const peakYear = randInt(2020, 2026)
+    const albums = artist.albums
+      .map((album) => {
+        const tracks = album.tracks.map((tr) => ({
+          title: tr.title,
+          durationMs: tr.durationMs,
+          weight: 0.35 + Math.pow(Math.max(tr.rank, 1) / 1_000_000, 0.5) * 1.8,
+        }))
+        const avgWeight =
+          tracks.length > 0 ? tracks.reduce((acc, t) => acc + t.weight, 0) / tracks.length : 0.5
+        return {
+          title: album.title,
+          image: album.image ?? null,
+          weight: 0.5 + avgWeight,
+          tracks,
+        }
       })
+      .filter((album) => album.tracks.length > 0)
+    return {
+      name: artist.name,
+      image: artist.image ?? null,
+      baseWeight,
+      trend,
+      peakYear,
+      albums,
     }
-    albums.push({ title: albumTitle, weight: 0.5 + rand() * 1.5, tracks })
+  })
+  .filter((artist) => artist.albums.length > 0)
+
+const artistImageByKey = new Map(artists.map((a) => [a.name.toLowerCase(), a.image]))
+const albumImageByKey = new Map()
+const trackImageByKey = new Map()
+for (const artist of artists) {
+  for (const album of artist.albums) {
+    albumImageByKey.set(`${album.title.toLowerCase()}||${artist.name.toLowerCase()}`, album.image)
+    for (const track of album.tracks) {
+      trackImageByKey.set(`${track.title.toLowerCase()}||${artist.name.toLowerCase()}`, album.image)
+    }
   }
-  return { name, baseWeight, trend, peakYear, albums }
-})
+}
 
 function artistWeightForYear(artist, year) {
   const distance = Math.abs(year - artist.peakYear)
@@ -271,8 +238,26 @@ const result = aggregateEvents(events, {
   source: 'mock',
   profileName: 'Demo Listener',
   includeCountries: true,
-  generatedAt: '2026-12-15T00:00:00.000Z',
+  generatedAt: '2026-12-16T00:00:00.000Z',
 })
+
+// Attach real album covers / artist photos from the metadata snapshot.
+function attachImages(trackList, artistList, albumList) {
+  for (const track of trackList) {
+    const img = trackImageByKey.get(`${track.title.toLowerCase()}||${track.artist.toLowerCase()}`)
+    if (img) track.image = img
+  }
+  for (const artist of artistList) {
+    const img = artistImageByKey.get(artist.name.toLowerCase())
+    if (img) artist.image = img
+  }
+  for (const album of albumList) {
+    const img = albumImageByKey.get(`${album.title.toLowerCase()}||${album.artist.toLowerCase()}`)
+    if (img) album.image = img
+  }
+}
+attachImages(result.tracks, result.artists, result.albums)
+attachImages(result.catalogs.tracks, result.catalogs.artists, result.catalogs.albums)
 
 await mkdir(OUT_DIR, { recursive: true })
 const files = {
@@ -295,7 +280,7 @@ const hours = (result.summary.totals.msPlayed / 3_600_000).toFixed(0)
 console.log(
   `Mock data generated: ${events.length} plays, ~${hours}h, ` +
     `${result.summary.totals.artists} artists, ${result.summary.totals.tracks} tracks, ` +
-    `${result.timeline.daily.length} active days`,
+    `${result.summary.totals.albums} albums, ${result.timeline.daily.length} active days`,
 )
 for (const [name, data] of Object.entries(files)) {
   console.log(`  public/data/${name} — ${(JSON.stringify(data).length / 1024).toFixed(1)} KB`)
