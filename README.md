@@ -18,47 +18,62 @@ no personal listening data.
 - **Global year filter** and **EN / FR language switch** (persisted in `localStorage`)
 - Procedural album covers — no external image requests, works offline
 
-## Quick start
+## Get started
 
-Requires Node 22+.
+Requirements: **Node 22+**, **Git**.
+
+### 1. Clone and install
 
 ```bash
+git clone https://github.com/nathan-hoche/spotify-data-stats.git
+cd spotify-data-stats
 npm install
-npm run dev
 ```
 
-Open the URL printed by Vite. The default dataset in `public/data/` is fictional mock data.
+### 2. Add your Spotify export
 
-### Load your own Spotify data (folder-based)
+Request your data from Spotify at **Account → Privacy → Extended streaming history** (Spotify emails you when the export is ready), then unzip it into the `data/` folder at the root of the repo:
 
-1. Clone the repo and run `npm install`.
-2. Unzip your Spotify export into the gitignored `data/` folder. Either put the
-   `Spotify Extended Streaming History` folder directly inside `data/`, or put the whole
-   export folder (e.g. `my_spotify_data/`) inside `data/` — nested folders and symlinks are detected automatically.
-3. Build the sanitized aggregates and start the site:
+```text
+spotify-data-stats/
+└── data/                                   # gitignored
+    └── my_spotify_data/
+        └── Spotify Extended Streaming History/
+            ├── Streaming_History_Audio_2024.json
+            └── ...
+```
+
+The folder structure is flexible: put either the `Spotify Extended Streaming History` folder directly in `data/`, or the whole exported folder (like `my_spotify_data/`) inside `data/`. Nested folders and symlinks are detected automatically. Only the `Streaming_History_Audio_*.json` files (and optional video history) are read — the large `Spotify Technical Log Information` folder is ignored.
+
+### 3. Build the stats and run the site
 
 ```bash
 npm run build:data   # auto-detects Streaming_History_*.json under ./data/
 npm run dev
 ```
 
-`build:data` writes sanitized files to `data/generated/` (also gitignored). In dev mode the Vite
-plugin automatically serves `data/generated/*.json` instead of the committed mock files in
-`public/data/`, so your real data overrides the demo without touching tracked files. The same
-override is applied when you run `npm run build` locally. Delete `data/generated/` to return to mock data.
+Open the URL printed by Vite (usually **http://localhost:5173**). The dashboard now shows your real stats and the sidebar displays **“Sanitized export”**.
 
-You can also pass a folder explicitly (anywhere on disk, without copying into `data/`):
+How it stays private and clean:
+- Your raw export in `data/` and the sanitized aggregates in `data/generated/` are **gitignored**.
+- `public/data/` (the committed mock dataset) is **never modified**.
+- A Vite plugin automatically serves `data/generated/*.json` over the mock files in dev and local builds. Delete `data/generated/` to go back to the mock data.
+
+**Useful options:**
 
 ```bash
+# Your export is somewhere else on disk (no need to copy it into data/)
 npm run build:data -- "$HOME/Downloads/my_spotify_data/Spotify Extended Streaming History" --name "Me"
+
+# Include country statistics (excluded by default for privacy)
+npm run build:data -- --include-countries
+
+# Production build + preview (uses data/generated/ when present)
+npm run build
+npm run preview
 ```
 
-Optional flags: `--include-countries` (off by default for privacy), `--name "Your Name"`, `--out <folder>`.
-
-```bash
-npm run build      # validate + type-check + build to dist/ + write 404.html
-npm run preview    # preview the production build
-```
+**No export yet?** Just run `npm install && npm run dev` to explore the fictional mock dataset committed in `public/data/`.
 
 ## Scripts
 
@@ -83,21 +98,6 @@ The public repository only ever contains **aggregated, sanitized JSON** in `publ
 - The downloaded **Spotify Technical Log Information** is intentionally not used (286 MB of telemetry with high privacy risk and little statistical value).
 - Public pages display a "Mock data" badge when `summary.source === "mock"`, and a "Sanitized export" label when local data is active (`summary.source === "spotify-export"`).
 - In dev and local builds, `data/generated/` automatically overrides the committed mock files via the Vite plugin — so accidental commits of real data are far less likely. `git status` stays clean after using your own export.
-
-### Using your own export locally
-
-1. Request your data from Spotify (Account → Privacy → Extended streaming history).
-2. Unzip the export into `data/` — for example `data/Spotify Extended Streaming History/Streaming_History_Audio_*.json` or `data/my_spotify_data/Spotify Extended Streaming History/...`.
-3. Run:
-
-```bash
-npm run build:data
-npm run validate:data
-npm run dev
-```
-
-If your export folder lives elsewhere, pass it explicitly:
-`npm run build:data -- "$HOME/Downloads/my_spotify_data/Spotify Extended Streaming History" --name "Me"`.
 
 The dashboard automatically switches to the sanitized data (`summary.source === "spotify-export"`).
 The GitHub Pages workflow always builds from the committed mock `public/data/` unless you
