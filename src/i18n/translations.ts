@@ -12,7 +12,8 @@ export const en = {
   'brand.privateNote': 'Your real export stays private.',
   'brand.browserBadge': 'Browser session',
   'brand.browserNote': 'Your files are processed only in this browser.',
-  'brand.unofficial': 'Unofficial project · Not affiliated with Spotify',
+  'brand.unofficial': 'Unofficial fan project · Not affiliated with Spotify or Deezer',
+  'brand.credits': 'Demo artwork & metadata via Deezer · Real-export artwork via Spotify oEmbed',
   'brand.builtWith': 'Static site · Deployed on GitHub Pages',
 
   'app.loading': 'Loading your listening data…',
@@ -210,7 +211,7 @@ export const en = {
   'wrapped.peakDay': 'Peak day',
   'wrapped.playsCount': '{count} streams',
   'wrapped.noYearData': 'Pick a year to see its recap.',
-  'wrapped.shareFooter': 'Made with static data · Unofficial and not affiliated with Spotify',
+  'wrapped.shareFooter': 'Made with static data · Unofficial fan project, not affiliated with Spotify or Deezer',
 
   'import.title': 'Try your own Spotify data',
   'import.subtitle': 'Load your extended streaming history and explore the full dashboard — no install and no upload.',
@@ -260,7 +261,8 @@ export const fr: Record<TranslationKey, string> = {
   'brand.privateNote': 'Vos vraies données restent privées.',
   'brand.browserBadge': 'Session navigateur',
   'brand.browserNote': 'Vos fichiers sont traités uniquement dans ce navigateur.',
-  'brand.unofficial': 'Projet non officiel · Sans affiliation avec Spotify',
+  'brand.unofficial': 'Projet fan non officiel · Sans affiliation avec Spotify ni Deezer',
+  'brand.credits': 'Visuels & métadonnées de démo via Deezer · Visuels d’export réel via Spotify oEmbed',
   'brand.builtWith': 'Site statique · Déployé sur GitHub Pages',
 
   'app.loading': 'Chargement de vos données d’écoute…',
@@ -458,7 +460,7 @@ export const fr: Record<TranslationKey, string> = {
   'wrapped.peakDay': 'Jour record',
   'wrapped.playsCount': '{count} écoutes',
   'wrapped.noYearData': 'Choisissez une année pour voir sa rétrospective.',
-  'wrapped.shareFooter': 'Données statiques · Non officiel et sans affiliation avec Spotify',
+  'wrapped.shareFooter': 'Données statiques · Projet fan non officiel, sans affiliation avec Spotify ni Deezer',
 
   'import.title': 'Essayez avec vos propres données Spotify',
   'import.subtitle': 'Chargez votre historique d’écoute étendu et explorez le tableau de bord complet — sans installation et sans envoi de fichiers.',

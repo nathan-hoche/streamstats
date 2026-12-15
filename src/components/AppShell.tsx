@@ -129,7 +129,7 @@ function Sidebar() {
         <p className="px-1 text-[10px] leading-relaxed text-subtle">
           {t('brand.unofficial')}
           <br />
-          {t('brand.builtWith')}
+          {t('brand.credits')}
         </p>
       </div>
     </aside>
@@ -212,8 +212,10 @@ export function AppShell() {
 
         <main className="mx-auto max-w-[1440px] px-4 pb-14 pt-6 sm:px-6 lg:px-8 lg:pt-9">
           <Outlet />
-          <footer className="mt-14 border-t border-white/[0.05] pt-5 text-center text-[11px] text-subtle lg:hidden">
-            {t('brand.unofficial')}
+          <footer className="mt-14 border-t border-white/[0.05] pt-5 text-center text-[11px] leading-relaxed text-subtle">
+            <p>{t('brand.unofficial')}</p>
+            <p className="mt-1">{t('brand.credits')}</p>
+            <p className="mt-1 opacity-75">{t('brand.builtWith')}</p>
           </footer>
         </main>
       </div>

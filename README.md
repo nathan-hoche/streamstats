@@ -5,7 +5,7 @@ Built with **Vite + React + TypeScript + Tailwind CSS v4 + shadcn-style componen
 **English / French** support and a **deterministic demo dataset** built from real music metadata but
 simulated listening events, so the public repository contains no personal listening data.
 
-> Unofficial project — not affiliated with Spotify.
+> Unofficial fan project — not affiliated with, endorsed by, or sponsored by Spotify or Deezer.
 
 ## Features
 
@@ -186,3 +186,33 @@ All timestamps from Spotify are UTC; the listening clock uses UTC hours.
 - **Translations**: edit `src/i18n/translations.ts` (typed keys ensure EN/FR parity).
 - **Theme**: tweak the CSS variables in `src/index.css` (`@theme` block).
 - **Mock data**: edit the catalog/simulation in `scripts/generate-mock-data.mjs`, then run `npm run generate:mock`.
+
+## Credits & attributions
+
+This is a free, unofficial **fan project**. It is not affiliated with, endorsed by, or sponsored by Spotify or Deezer.
+
+- **Demo dataset**: `scripts/mock-catalog.json` is a snapshot of real, publicly available music metadata — artist, album and track names, durations, and artwork URLs — fetched from the **Deezer public API** (`scripts/fetch-mock-catalog.mjs`). The listening history, play counts, dates and stats are **simulated** for demonstration and tests.
+- **Artwork**: album covers and artist photos are copyrighted by their respective artists, labels and rights holders. The demo site loads them from Deezer's image CDN; real-export data resolves them on demand through **Spotify's public oEmbed endpoint** and loads them from Spotify's CDN. Images are not stored or redistributed in this repository.
+- **Spotify**: real-export stats use your own downloaded Spotify extended streaming history; links open on `open.spotify.com`. No Spotify logos are used and no Spotify account credentials are required.
+- **Open-source software**: built with [Vite](https://vite.dev), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Radix UI](https://www.radix-ui.com) primitives (shadcn-style components), [Recharts](https://recharts.org), [lucide-react](https://lucide.dev), and the [Inter](https://rsms.me/inter/) typeface (SIL Open Font License).
+- If you fork or deploy this project, please keep the unofficial-fan-project disclaimer and these credits visible on the website and README. For commercial use, review Spotify's and Deezer's current terms and design guidelines, or replace third-party artwork with your own.
+
+## License
+
+The **source code** in this repository is released under the [MIT License](./LICENSE) — Copyright (c) 2026 Nathan Hoche.
+
+The MIT license covers the code only. Third-party API services, trademarks, artist/album names, cover art, artist photos and other external content remain the property of their respective owners and are subject to Spotify's / Deezer's terms. The mock catalog's artwork URLs are links to third-party CDN assets, not bundled files.
+
+## Public release checklist
+
+The repo is ready to be switched to public:
+
+1. Confirm the working tree only contains mock data and code — raw exports live in the gitignored `data/` folder, and `public/data/` contains only the simulated demo dataset. Run:
+   ```bash
+   npm run validate:data
+   npm run build
+   git status
+   ```
+2. On GitHub open **Settings → General → Danger Zone → Change repository visibility → Make public**.
+3. In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow deploys the mock demo automatically on every push to `main` (including the **Try your data** page where visitors can load their own export client-side).
+4. Keep the footer credits/disclaimer visible and link back to the LICENSE and README when sharing the project.
