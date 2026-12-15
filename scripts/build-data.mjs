@@ -2,35 +2,123 @@
 /**
  * Builds the static dashboard data from a real Spotify export folder.
  *
- * Usage:
- *   node scripts/build-data.mjs "/path/to/my_spotify_data/Spotify Extended Streaming History" \
- *     --include-countries --name "Your Name"
+ * The easiest workflow:
+ *   1. Unzip your Spotify export into the gitignored ./data/ folder
+ *      (e.g. data/Spotify Extended Streaming History/Streaming_History_Audio_*.json).
+ *   2. Run `npm run build:data`
  *
- * Raw files are read locally and never copied to the repository. Only the
- * sanitized aggregates in public/data/ are written.
+ * The script auto-detects the export folder under ./data/ and writes sanitized
+ * aggregates to ./data/generated/ (also gitignored). The Vite dev/build pipeline
+ * automatically prefers ./data/generated/ over the committed mock data in
+ * ./public/data/, so raw exports never need to touch tracked files.
+ *
+ * You can also pass an explicit folder:
+ *   node scripts/build-data.mjs "/path/to/Spotify Extended Streaming History" \
+ *     [--include-countries] [--name "Your Name"] [--out data/generated]
  */
-import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, readdir, mkdir, writeFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { aggregateEvents } from './lib/aggregate.mjs'
 
 const args = process.argv.slice(2)
-const inputDir = args.find((a) => !a.startsWith('--'))
+const inputArg = args.find((a) => !a.startsWith('--') && args[args.indexOf(a) - 1] !== '--name' && args[args.indexOf(a) - 1] !== '--out')
 const includeCountries = args.includes('--include-countries')
 const nameIdx = args.indexOf('--name')
 const profileName = nameIdx >= 0 ? args[nameIdx + 1] : 'Spotify Listener'
+const outIdx = args.indexOf('--out')
+const OUT_DIR = path.resolve(outIdx >= 0 ? args[outIdx + 1] : 'data/generated')
 
-if (!inputDir) {
+const EXPORT_FILE_RE = /^Streaming_History_(Audio|Video).*\.json$/i
+
+async function listExportFiles(dir) {
+  try {
+    const entries = await readdir(dir, { withFileTypes: true })
+    return entries
+      .filter((entry) => entry.isFile() && EXPORT_FILE_RE.test(entry.name))
+      .map((entry) => entry.name)
+      .sort()
+  } catch {
+    return []
+  }
+}
+
+async function isDirectory(target) {
+  try {
+    return (await stat(target)).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+/** Recursively find directories containing Streaming_History_*.json files. */
+async function findExportDirs(dir, depth = 0) {
+  const files = await listExportFiles(dir)
+  if (files.length > 0) return [{ dir, files }]
+  if (depth >= 5) return []
+
+  let entries
+  try {
+    entries = await readdir(dir, { withFileTypes: true })
+  } catch {
+    return []
+  }
+
+  const results = []
+  for (const entry of entries) {
+    const childPath = path.join(dir, entry.name)
+    const isDir = entry.isDirectory() || (entry.isSymbolicLink() && (await isDirectory(childPath)))
+    if (isDir) results.push(...(await findExportDirs(childPath, depth + 1)))
+  }
+  return results
+}
+
+function pickBestExportDir(dirs) {
+  if (dirs.length === 0) return null
+  return [...dirs].sort((a, b) => {
+    const score = (entry) => {
+      const hasAudio = entry.files.some((f) => /^Streaming_History_Audio/i.test(f)) ? 1000 : 0
+      const nameBonus = /extended/i.test(entry.dir) ? 100 : 0
+      return hasAudio + nameBonus + entry.files.length
+    }
+    return score(b) - score(a)
+  })[0]
+}
+
+function usage() {
   console.error(
-    'Usage: node scripts/build-data.mjs "<export folder>" [--include-countries] [--name "Name"]',
+    [
+      'No Spotify streaming history files found.',
+      '',
+      'Put your Spotify export inside the gitignored ./data/ folder, for example:',
+      '  data/Spotify Extended Streaming History/Streaming_History_Audio_2024.json',
+      '',
+      'Or pass a folder explicitly:',
+      '  npm run build:data -- "/path/to/Spotify Extended Streaming History" [--include-countries] [--name "Name"]',
+    ].join('\n'),
   )
+}
+
+const searchRoot = inputArg ? path.resolve(inputArg) : path.resolve('data')
+
+if (!(await isDirectory(searchRoot))) {
+  if (!inputArg) {
+    console.error(`Folder not found: ${searchRoot}`)
+    console.error('Create it and unzip your Spotify export inside it, then run `npm run build:data` again.')
+  } else {
+    console.error(`Input folder not found: ${searchRoot}`)
+  }
   process.exit(1)
 }
 
-const files = (await readdir(inputDir)).filter((f) => /^Streaming_History_(Audio|Video).*\.json$/i.test(f)).sort()
-if (files.length === 0) {
-  console.error(`No Streaming_History_*.json files found in: ${inputDir}`)
+const found = await findExportDirs(searchRoot)
+const selected = pickBestExportDir(found)
+if (!selected) {
+  usage()
   process.exit(1)
 }
+
+const files = selected.files
+console.log(`Reading export from: ${selected.dir}`)
 
 const rawEvents = []
 const seen = new Set()
@@ -40,7 +128,7 @@ let skippedFiles = 0
 for (const file of files) {
   let rows
   try {
-    rows = JSON.parse(await readFile(path.join(inputDir, file), 'utf8'))
+    rows = JSON.parse(await readFile(path.join(selected.dir, file), 'utf8'))
   } catch (err) {
     console.error(`Skipping unreadable file ${file}: ${err.message}`)
     skippedFiles += 1
@@ -95,13 +183,17 @@ for (const file of files) {
   }
 }
 
+if (rawEvents.length === 0) {
+  console.error('No playable streaming events found in the export folder.')
+  process.exit(1)
+}
+
 const result = aggregateEvents(rawEvents, {
   source: 'spotify-export',
   profileName,
   includeCountries,
 })
 
-const OUT_DIR = path.resolve('public/data')
 await mkdir(OUT_DIR, { recursive: true })
 const outputs = {
   'summary.json': result.summary,
@@ -116,7 +208,10 @@ for (const [name, data] of Object.entries(outputs)) {
 }
 
 const hours = (result.summary.totals.msPlayed / 3_600_000).toFixed(1)
+const relOut = path.relative(process.cwd(), OUT_DIR) || '.'
 console.log(`Built sanitized data from ${files.length - skippedFiles} files:`)
 console.log(`  ${rawEvents.length} events (${duplicates} duplicates removed), ~${hours}h listened`)
 console.log(`  Countries ${includeCountries ? 'included' : 'excluded (use --include-countries to include)'}`)
-console.log(`  Wrote public/data/{summary,timeline,artists,tracks,albums,habits}.json`)
+console.log(`  Wrote ${relOut}/{summary,timeline,artists,tracks,albums,habits}.json`)
+console.log('  Run `npm run dev` (or `npm run build`) — local data overrides the mock dataset automatically.')
+console.log('  Your raw export and data/generated/ are gitignored; the committed public/data/ stays mock.')

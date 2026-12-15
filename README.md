@@ -29,8 +29,34 @@ npm run dev
 
 Open the URL printed by Vite. The default dataset in `public/data/` is fictional mock data.
 
+### Load your own Spotify data (folder-based)
+
+1. Clone the repo and run `npm install`.
+2. Unzip your Spotify export into the gitignored `data/` folder. Either put the
+   `Spotify Extended Streaming History` folder directly inside `data/`, or put the whole
+   export folder (e.g. `my_spotify_data/`) inside `data/` — nested folders and symlinks are detected automatically.
+3. Build the sanitized aggregates and start the site:
+
 ```bash
-npm run build      # type-check + build to dist/ + write 404.html
+npm run build:data   # auto-detects Streaming_History_*.json under ./data/
+npm run dev
+```
+
+`build:data` writes sanitized files to `data/generated/` (also gitignored). In dev mode the Vite
+plugin automatically serves `data/generated/*.json` instead of the committed mock files in
+`public/data/`, so your real data overrides the demo without touching tracked files. The same
+override is applied when you run `npm run build` locally. Delete `data/generated/` to return to mock data.
+
+You can also pass a folder explicitly (anywhere on disk, without copying into `data/`):
+
+```bash
+npm run build:data -- "$HOME/Downloads/my_spotify_data/Spotify Extended Streaming History" --name "Me"
+```
+
+Optional flags: `--include-countries` (off by default for privacy), `--name "Your Name"`, `--out <folder>`.
+
+```bash
+npm run build      # validate + type-check + build to dist/ + write 404.html
 npm run preview    # preview the production build
 ```
 
@@ -42,35 +68,42 @@ npm run preview    # preview the production build
 | `npm run build` | Type-check, build static site, create `dist/404.html` for GitHub Pages routing |
 | `npm run preview` | Preview production build |
 | `npm run generate:mock` | Regenerate the deterministic mock dataset in `public/data/` |
-| `npm run build:data -- "<folder>" [--include-countries] [--name "Name"]` | Build sanitized aggregates from a real Spotify export folder |
-| `npm run validate:data` | Schema + privacy guard for `public/data/*.json` (runs in CI) |
+| `npm run build:data` | Auto-detect a Spotify export inside `data/` (or pass `-- "<folder>"`), sanitize + deduplicate, and write aggregates to `data/generated/` |
+| `npm run validate:data` | Schema + privacy guard for `public/data/*.json` and, when present, `data/generated/*.json` (runs in CI) |
 
 ## Privacy & public GitHub Pages
 
 The public repository only ever contains **aggregated, sanitized JSON** in `public/data/`:
 
 - The committed dataset is **mock data** (fictional artists, tracks, albums, countries, etc.).
-- Raw Spotify exports are **gitignored**: `data/`, `my_spotify_data/`, `Streaming_History_*.json`, `Spotify Extended Streaming History/`, `Spotify Technical Log Information/`.
-- `scripts/validate-data.mjs` fails if forbidden raw fields (`ip_addr`, `conn_country`, episode/audiobook metadata, emails, tokens…) appear in `public/data/`.
+- Raw Spotify exports are **gitignored** under `/data/` (plus `my_spotify_data/`, `Streaming_History_*.json`, `Spotify Extended Streaming History/`, `Spotify Technical Log Information/`).
+- Locally built real aggregates go to `data/generated/`, which is also gitignored. The committed `public/data/` is never modified by `build:data`.
+- `scripts/validate-data.mjs` fails if forbidden raw fields (`ip_addr`, `conn_country`, episode/audiobook metadata, emails, tokens…) appear in `public/data/` or `data/generated/`.
 - `scripts/build-data.mjs` never copies raw files into the repo. It reads your export locally, deduplicates overlapping export windows, strips IP addresses, normalizes platforms, and excludes countries by default (`--include-countries` opts in).
 - The downloaded **Spotify Technical Log Information** is intentionally not used (286 MB of telemetry with high privacy risk and little statistical value).
-- Public pages display a "Mock data" badge when `summary.source === "mock"`.
+- Public pages display a "Mock data" badge when `summary.source === "mock"`, and a "Sanitized export" label when local data is active (`summary.source === "spotify-export"`).
+- In dev and local builds, `data/generated/` automatically overrides the committed mock files via the Vite plugin — so accidental commits of real data are far less likely. `git status` stays clean after using your own export.
 
 ### Using your own export locally
 
 1. Request your data from Spotify (Account → Privacy → Extended streaming history).
-2. Put the export outside the repository, e.g. `~/Downloads/my_spotify_data`.
+2. Unzip the export into `data/` — for example `data/Spotify Extended Streaming History/Streaming_History_Audio_*.json` or `data/my_spotify_data/Spotify Extended Streaming History/...`.
 3. Run:
 
 ```bash
-npm run build:data -- "$HOME/Downloads/my_spotify_data/Spotify Extended Streaming History" --name "Me"
+npm run build:data
 npm run validate:data
 npm run dev
 ```
 
-The dashboard will automatically switch to the sanitized data (`summary.source === "spotify-export"`).
-Do **not** commit the generated real data unless you are comfortable publishing your listening
-history — keep it local, or restore the mock data with `npm run generate:mock` before committing.
+If your export folder lives elsewhere, pass it explicitly:
+`npm run build:data -- "$HOME/Downloads/my_spotify_data/Spotify Extended Streaming History" --name "Me"`.
+
+The dashboard automatically switches to the sanitized data (`summary.source === "spotify-export"`).
+The GitHub Pages workflow always builds from the committed mock `public/data/` unless you
+intentionally publish real aggregates. To deploy your real data on your own Pages site, either run
+`npm run build` locally with `data/generated/` present and publish `dist/`, or consciously commit
+sanitized aggregates into `public/data/` (you can regenerate the mock later with `npm run generate:mock`).
 
 Fields normalized by the pipeline: timestamp, play duration, track/artist/album names, Spotify track
 URI (for links), normalized platform category, skip/shuffle/offline flags, and end/start reason.
@@ -94,7 +127,9 @@ GitHub icon link.
 ## Project structure
 
 ```
-public/data/                 Generated aggregates (mock by default)
+public/data/                 Committed mock aggregates (fictional)
+data/                        Gitignored: drop your raw Spotify export here
+  generated/                 Gitignored: sanitized aggregates built from your export
 scripts/
   lib/aggregate.mjs          Shared normalization/aggregation (used by mock + real pipeline)
   generate-mock-data.mjs     Deterministic fictional dataset generator
