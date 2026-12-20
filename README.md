@@ -21,7 +21,7 @@ simulated listening events, so the public repository contains no personal listen
 - **Year in review** — Wrapped-style yearly recap cards + top 5 tracks/artists
 - **Try your data** — live browser import: visitors can load their own Spotify export directly on the static site, processed 100% in-browser
 - **Real artwork on demand** — album covers and artist photos are resolved lazily when displayed (public Spotify oEmbed for real exports, cached locally), with procedural gradient fallback
-- **Realistic demo** — the committed mock dataset simulates a listening history over **real music metadata** (97 real artists, 572 albums, 1,715 tracks with real album covers and artist photos from Deezer's public API); the stats themselves are fictional
+- **Realistic demo** — the committed mock dataset simulates a listening history over **real music metadata** (97 real artists, 572 albums, 1,715 tracks with real album covers and artist photos from Deezer's public API); the play counts and stats themselves are simulated
 - **Global year filter** and **EN / FR language switch** (persisted in `localStorage`)
 
 ## Screenshots
@@ -76,7 +76,7 @@ Covers and artist photos are **not downloaded upfront**. When a cover is display
 
 How it stays private and clean:
 - Your raw export in `data/` and the sanitized aggregates in `data/generated/` are **gitignored**.
-- `public/data/` (the committed mock dataset) is **never modified**; its fictional artists keep the procedural gradient covers.
+- `public/data/` (the committed simulated demo dataset) is **never modified**; its simulated listening history and artwork URLs remain untouched.
 - A Vite plugin automatically serves `data/generated/*.json` over the mock files in dev and local builds. Delete `data/generated/` to go back to the mock data.
 - On-demand artwork requests only send the Spotify track/album URI of the cover being displayed to `open.spotify.com/oembed`; no account data or credentials are sent. Real images load from Spotify's image CDN; without network or image URLs the UI falls back to generated covers.
 
@@ -104,7 +104,7 @@ npm run build
 npm run preview
 ```
 
-**No export yet?** Just run `npm install && npm run dev` to explore the fictional mock dataset committed in `public/data/`.
+**No export yet?** Just run `npm install && npm run dev` to explore the simulated demo dataset committed in `public/data/` (real music metadata with simulated plays).
 
 ## Scripts
 
@@ -146,7 +146,7 @@ Duplicate events across boundary windows are removed on `(ts, uri, ms_played, pl
 ## Project structure
 
 ```
-public/data/                 Committed mock aggregates (fictional), incl. full mock catalogs
+public/data/                 Committed simulated demo aggregates, incl. full mock catalogs
 data/                        Gitignored: drop your raw Spotify export here
   generated/                 Gitignored: sanitized aggregates + full catalogs built from your export
 scripts/
@@ -191,7 +191,7 @@ All timestamps from Spotify are UTC; the listening clock uses UTC hours.
 This is a free, unofficial **fan project**. It is not affiliated with, endorsed by, or sponsored by Spotify or Deezer.
 
 - **Demo dataset**: `scripts/mock-catalog.json` is a snapshot of real, publicly available music metadata — artist, album and track names, durations, and artwork URLs — fetched from the **Deezer public API** (`scripts/fetch-mock-catalog.mjs`). The listening history, play counts, dates and stats are **simulated** for demonstration and tests.
-- **Artwork**: album covers and artist photos are copyrighted by their respective artists, labels and rights holders. The demo site loads them from Deezer's image CDN; real-export data resolves them on demand through **Spotify's public oEmbed endpoint** and loads them from Spotify's CDN. Images are not stored or redistributed in this repository.
+- **Artwork**: album covers and artist photos are copyrighted by their respective artists, labels and rights holders. The demo site loads them from Deezer's image CDN; real-export data resolves them on demand through **Spotify's public oEmbed endpoint** and loads them from Spotify's CDN. Artwork is not bundled as dataset files in this repository; the screenshots under `docs/screenshots/` are illustrative UI captures of the demo.
 - **Spotify**: real-export stats use your own downloaded Spotify extended streaming history; links open on `open.spotify.com`. No Spotify logos are used and no Spotify account credentials are required.
 - **Trademarks**: Spotify is a trademark of Spotify AB. Deezer is a trademark of Deezer. These names are used only to identify the services whose data/artwork is displayed; no affiliation, sponsorship or endorsement is implied.
 - **Open-source software**: built with [Vite](https://vite.dev), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Radix UI](https://www.radix-ui.com) primitives (shadcn-style components), [Recharts](https://recharts.org), [lucide-react](https://lucide.dev), and the [Inter](https://rsms.me/inter/) typeface (SIL Open Font License).
