@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a reproducible problem with StreamStats
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please do **not** paste raw Spotify exports, personal listening history, IP addresses, or screenshots containing personal data. Use the mock dataset or synthetic examples.
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: What happened, and what did you expect to happen?
+      placeholder: A clear and concise description of the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the page, selected year, language, and exact steps if possible.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: data-source
+    attributes:
+      label: Data source
+      options:
+        - Mock dataset
+        - Local export (npm run build:data)
+        - Try your data (browser import)
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: e.g. Firefox 140 / macOS 15, Chrome mobile / Android 16
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Console errors, screenshots from mock data, or anything else useful.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy checklist
+      options:
+        - label: I have not included raw Spotify exports, personal listening data, IP addresses, tokens or secrets.
+          required: true

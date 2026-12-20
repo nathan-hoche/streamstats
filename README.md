@@ -186,6 +186,16 @@ All timestamps from Spotify are UTC; the listening clock uses UTC hours.
 - **Theme**: tweak the CSS variables in `src/index.css` (`@theme` block).
 - **Mock data**: edit the catalog/simulation in `scripts/generate-mock-data.mjs`, then run `npm run generate:mock`.
 
+## Contributing
+
+Contributions are welcome! Please read:
+
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — local setup, scripts, PR checklist and data/artwork rules
+- [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) — our community standards
+- [SECURITY.md](./SECURITY.md) — how to report vulnerabilities privately
+
+CI runs `npm run validate:data` and `npm run build` on every pull request. Please never include raw Spotify exports, personal listening data, IP addresses, tokens or rehosted artwork in issues, PRs or commits — use the mock dataset or synthetic examples.
+
 ## Credits & attributions
 
 This is a free, unofficial **fan project**. It is not affiliated with, endorsed by, or sponsored by Spotify or Deezer.
