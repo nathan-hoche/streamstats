@@ -111,7 +111,8 @@ npm run preview
 | Script | Description |
 | --- | --- |
 | `npm run dev` | Start Vite dev server |
-| `npm run build` | Type-check, build static site, create `dist/404.html` for GitHub Pages routing |
+| `npm test` | Run unit tests with the Node test runner |
+| `npm run build` | Validate data, type-check, build static site, create `dist/404.html` for GitHub Pages routing |
 | `npm run preview` | Preview production build |
 | `npm run generate:mock` | Regenerate the deterministic mock dataset in `public/data/` using the committed real-music metadata snapshot (offline) |
 | `npm run fetch:mock-catalog` | Optional: refresh `scripts/mock-catalog.json` from Deezer's public API (real artist/album/track metadata + artwork URLs) |
@@ -194,7 +195,7 @@ Contributions are welcome! Please read:
 - [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) — our community standards
 - [SECURITY.md](./SECURITY.md) — how to report vulnerabilities privately
 
-CI runs `npm run validate:data` and `npm run build` on every pull request. Please never include raw Spotify exports, personal listening data, IP addresses, tokens or rehosted artwork in issues, PRs or commits — use the mock dataset or synthetic examples.
+CI runs `npm test`, `npm run validate:data` and `npm run build` on every pull request. Please never include raw Spotify exports, personal listening data, IP addresses, tokens or rehosted artwork in issues, PRs or commits — use the mock dataset or synthetic examples.
 
 ## Credits & attributions
 
@@ -226,4 +227,5 @@ The repo is ready to be switched to public:
 2. On GitHub open **Settings → General → Danger Zone → Change repository visibility → Make public**.
 3. In **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow in `.github/workflows/deploy.yml` runs on every push to `main`: it installs dependencies, validates the data, computes the base path automatically, builds the site with the committed mock dataset, and publishes `dist/` to GitHub Pages.
 4. The site will be available at `https://<username>.github.io/<repo-name>/`. `dist/404.html` mirrors `index.html` so deep links work, and `public/.nojekyll` prevents Jekyll from stripping assets. Set `VITE_REPO_URL` to override the GitHub icon link if needed.
-5. Keep the footer credits/disclaimer visible and link back to the LICENSE and README when sharing the project.
+5. In **Settings → General → Social preview**, upload `docs/social-preview.png` (1280×640) for link previews.
+6. Keep the footer credits/disclaimer visible and link back to the LICENSE and README when sharing the project.

@@ -34,6 +34,7 @@ If you want to test with a real export, follow the [Get started section](./READM
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the Vite dev server |
+| `npm test` | Run unit tests with the Node test runner |
 | `npm run build` | Validate data, type-check and build the static site |
 | `npm run validate:data` | Run schema + privacy checks on generated data |
 | `npm run generate:mock` | Regenerate the deterministic demo dataset |
@@ -48,6 +49,7 @@ If you want to test with a real export, follow the [Get started section](./READM
 3. Run the checks locally:
 
    ```bash
+   npm test
    npm run validate:data
    npm run build
    ```
