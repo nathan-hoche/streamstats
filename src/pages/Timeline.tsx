@@ -85,7 +85,7 @@ export function TimelinePage() {
           </Badge>
         </CardHeader>
         <CardContent>
-          <ListeningHeatmap daily={timeline.daily} year={heatmapYear} />
+          <ListeningHeatmap key={heatmapYear} daily={timeline.daily} year={heatmapYear} />
         </CardContent>
       </Card>
 

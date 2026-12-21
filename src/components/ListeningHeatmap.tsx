@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useI18n } from '@/i18n'
 import { formatDate, formatHours, formatNumber, monthLabel, weekdayLabel } from '@/lib/format'
+import { getHeatmapDayIndex } from '@/lib/heatmap'
 import type { Timeline } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -29,9 +30,11 @@ function isLeapYear(year: number) {
 
 export function ListeningHeatmap({ daily, year }: ListeningHeatmapProps) {
   const { locale, t } = useI18n()
-  const [hovered, setHovered] = useState<Cell | null>(null)
+  const [inspectedDay, setInspectedDay] = useState<Cell | null>(null)
+  const [tabStopDate, setTabStopDate] = useState(`${year}-01-01`)
+  const dayButtons = useRef<HTMLDivElement>(null)
 
-  const { weeks, monthMarkers, thresholds, totalHours } = useMemo(() => {
+  const { weeks, monthMarkers, thresholds, totalHours, leading, totalDays } = useMemo(() => {
     const yearRows = daily.filter((d) => d.date.startsWith(`${year}-`))
     const byDate = new Map(yearRows.map((d) => [d.date, d]))
     const start = new Date(Date.UTC(year, 0, 1))
@@ -67,7 +70,7 @@ export function ListeningHeatmap({ daily, year }: ListeningHeatmapProps) {
     const th = [q(0.25), q(0.5), q(0.75)]
     const hours = yearRows.reduce((acc, d) => acc + d.msPlayed, 0) / 3_600_000
 
-    return { weeks: builtWeeks, monthMarkers: markers, thresholds: th, totalHours: hours }
+    return { weeks: builtWeeks, monthMarkers: markers, thresholds: th, totalHours: hours, leading, totalDays }
   }, [daily, year])
 
   const levelFor = (cell: Cell) => {
@@ -78,18 +81,29 @@ export function ListeningHeatmap({ daily, year }: ListeningHeatmapProps) {
     return 4
   }
 
+  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, index: number, weekday: number) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const target = getHeatmapDayIndex(index, weekday, totalDays, event.key)
+    if (target === null) return
+
+    event.preventDefault()
+    if (target !== index) {
+      dayButtons.current?.querySelector<HTMLButtonElement>(`[data-day-index="${target}"]`)?.focus()
+    }
+  }
+
   const weekdayRows = [0, 1, 2, 3, 4, 5, 6]
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-muted">
-          {hovered ? (
+          {inspectedDay ? (
             <>
-              <span className="font-semibold text-white">{formatDate(hovered.date, locale)}</span>
+              <span className="font-semibold text-white">{formatDate(inspectedDay.date, locale)}</span>
               {' · '}
-              {formatHours(hovered.msPlayed, locale, { decimals: 1 })} ·{' '}
-              {formatNumber(hovered.plays, locale)} {t('common.streams')}
+              {formatHours(inspectedDay.msPlayed, locale, { decimals: 1 })} ·{' '}
+              {formatNumber(inspectedDay.plays, locale)} {t('common.streams')}
             </>
           ) : (
             t('timeline.heatmapHover')
@@ -124,7 +138,7 @@ export function ListeningHeatmap({ daily, year }: ListeningHeatmapProps) {
                 </div>
               ))}
             </div>
-            <div className="flex gap-[3px]">
+            <div ref={dayButtons} role="group" aria-label={t('timeline.heatmapTitle')} className="flex gap-[3px]">
               {weeks.map((week, weekIndex) => (
                 <div key={weekIndex} className="flex flex-col gap-[3px]">
                   {week.map((cell, dayIndex) =>
@@ -132,6 +146,8 @@ export function ListeningHeatmap({ daily, year }: ListeningHeatmapProps) {
                       <button
                         key={cell.date}
                         type="button"
+                        tabIndex={cell.date === tabStopDate ? 0 : -1}
+                        data-day-index={weekIndex * 7 + dayIndex - leading}
                         aria-label={t('timeline.heatmapDay', {
                           date: formatDate(cell.date, locale),
                           hours: formatHours(cell.msPlayed, locale, { decimals: 1 }),
@@ -142,10 +158,15 @@ export function ListeningHeatmap({ daily, year }: ListeningHeatmapProps) {
                           hours: formatHours(cell.msPlayed, locale, { decimals: 1 }),
                           plays: formatNumber(cell.plays, locale),
                         })}
-                        onMouseEnter={() => setHovered(cell)}
-                        onFocus={() => setHovered(cell)}
+                        onMouseEnter={() => setInspectedDay(cell)}
+                        onClick={() => setInspectedDay(cell)}
+                        onFocus={() => {
+                          setTabStopDate(cell.date)
+                          setInspectedDay(cell)
+                        }}
+                        onKeyDown={(event) => moveFocus(event, weekIndex * 7 + dayIndex - leading, dayIndex)}
                         className={cn(
-                          'h-3 w-3 shrink-0 rounded-[3px] ring-1 ring-inset ring-white/[0.04] transition-transform duration-100 hover:scale-125 hover:ring-white/50 focus:outline-none focus:ring-2 focus:ring-white/70 sm:h-3.5 sm:w-3.5',
+                          'h-3 w-3 shrink-0 rounded-[3px] ring-1 ring-inset ring-white/[0.04] transition-transform duration-100 hover:scale-125 hover:ring-white/50 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white sm:h-3.5 sm:w-3.5',
                           LEVEL_CLASSES[levelFor(cell)],
                         )}
                       />
