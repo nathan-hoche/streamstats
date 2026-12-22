@@ -35,6 +35,7 @@ If you want to test with a real export, follow the [Get started section](./READM
 | --- | --- |
 | `npm run dev` | Start the Vite dev server |
 | `npm test` | Run unit tests with the Node test runner |
+| `npm run test:e2e` | Build the site and run Playwright browser smoke tests |
 | `npm run build` | Validate data, type-check and build the static site |
 | `npm run validate:data` | Run schema + privacy checks on generated data |
 | `npm run generate:mock` | Regenerate the deterministic demo dataset |

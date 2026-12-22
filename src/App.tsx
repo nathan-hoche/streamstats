@@ -1,16 +1,20 @@
+import { lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
 import { ErrorScreen, LoadingScreen } from '@/components/LoadingStates'
 import { DataProvider, useData } from '@/context/data'
 import { YearProvider } from '@/context/year'
 import { I18nProvider } from '@/i18n'
-import { ExplorerPage } from '@/pages/Explorer'
-import { HabitsPage } from '@/pages/Habits'
-import { ImportPage } from '@/pages/Import'
 import { OverviewPage } from '@/pages/Overview'
-import { TimelinePage } from '@/pages/Timeline'
-import { TopChartsPage } from '@/pages/TopCharts'
-import { WrappedPage } from '@/pages/Wrapped'
+
+// Load secondary routes on demand so the initial bundle only ships the shell
+// and the Overview page. Each page chunk is fetched when its route is visited.
+const TimelinePage = lazy(() => import('@/pages/Timeline').then((m) => ({ default: m.TimelinePage })))
+const TopChartsPage = lazy(() => import('@/pages/TopCharts').then((m) => ({ default: m.TopChartsPage })))
+const ExplorerPage = lazy(() => import('@/pages/Explorer').then((m) => ({ default: m.ExplorerPage })))
+const HabitsPage = lazy(() => import('@/pages/Habits').then((m) => ({ default: m.HabitsPage })))
+const WrappedPage = lazy(() => import('@/pages/Wrapped').then((m) => ({ default: m.WrappedPage })))
+const ImportPage = lazy(() => import('@/pages/Import').then((m) => ({ default: m.ImportPage })))
 
 function AppRoutes() {
   const { data, loading, error } = useData()

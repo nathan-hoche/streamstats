@@ -52,3 +52,22 @@ export function ErrorScreen() {
     </div>
   )
 }
+
+export function RouteLoading() {
+  const { t } = useI18n()
+  return (
+    <div className="space-y-5" role="status" aria-live="polite">
+      <div className="space-y-2">
+        <Skeleton className="h-9 w-52 rounded-lg" />
+        <Skeleton className="h-4 w-72 max-w-full rounded-md" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-28 rounded-2xl" />
+        ))}
+      </div>
+      <Skeleton className="h-72 w-full rounded-2xl" />
+      <span className="sr-only">{t('common.loading')}</span>
+    </div>
+  )
+}
