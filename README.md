@@ -14,7 +14,7 @@ simulated listening events, so the public repository contains no personal listen
 ## Features
 
 - **Overview** — listening hours, streams, unique artists/tracks/albums, active days, daily average, skip rate, monthly activity, top artists and top tracks
-- **Timeline** — monthly trend, GitHub-style daily listening heatmap, listening clock (hours), weekday breakdown, year-over-year chart, streaks and busiest day
+- **Timeline** — monthly trend, GitHub-style daily listening heatmap (use Tab to enter, arrows to move, and Home/End to jump), listening clock (hours), weekday breakdown, year-over-year chart, streaks and busiest day
 - **Top charts** — full artists / tracks / albums catalogs with podium, sortable by hours or streams, respects the selected year
 - **Explorer** — searchable, sortable, paginated tables over **all** tracks, artists and albums (lazy-loaded full catalogs)
 - **Habits & devices** — skip rate, shuffle/offline/incognito shares, sessions, streak stats, platforms, listening locations (optional), how tracks end
