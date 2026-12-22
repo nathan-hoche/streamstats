@@ -12,5 +12,12 @@ dist-ssr
 Spotify Extended Streaming History/
 Spotify Technical Log Information/
 Streaming_History_*.json
+# Synthetic browser-smoke-test fixture (contains no real listening data).
+!tests/fixtures/Streaming_History_Audio_2024_smoke.json
 my_spotify_data/
 *.spotify-export.zip
+
+# Playwright test artifacts
+/test-results/
+/playwright-report/
+/blob-report/

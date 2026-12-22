@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -13,18 +13,24 @@ import {
   User,
   Users,
 } from 'lucide-react'
-import { MonthlyActivityChart } from '@/components/MonthlyActivityChart'
 import { Cover } from '@/components/Cover'
 import { StatCard } from '@/components/StatCard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useDashboardData } from '@/context/data'
 import { useYear } from '@/context/year'
 import { useI18n } from '@/i18n'
 import { formatHours, formatMinutes, formatNumber, formatPercent } from '@/lib/format'
 import { getEntityYear, totalDaysBetween } from '@/lib/stats'
+
+// Recharts is the heaviest dependency — keep it out of the initial bundle and
+// show a matching skeleton while the activity chart chunk loads.
+const MonthlyActivityChart = lazy(() =>
+  import('@/components/MonthlyActivityChart').then((m) => ({ default: m.MonthlyActivityChart })),
+)
 
 export function OverviewPage() {
   const data = useDashboardData()
@@ -227,7 +233,9 @@ export function OverviewPage() {
             <Badge variant="secondary">{year === 'all' ? t('app.allYears') : year}</Badge>
           </CardHeader>
           <CardContent>
-            <MonthlyActivityChart timeline={timeline} year={year} locale={locale} height={292} />
+            <Suspense fallback={<Skeleton className="h-[292px] w-full" />}>
+              <MonthlyActivityChart timeline={timeline} year={year} locale={locale} height={292} />
+            </Suspense>
           </CardContent>
         </Card>
 

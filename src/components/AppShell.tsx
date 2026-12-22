@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   Activity,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { YearSelect } from '@/components/YearSelect'
+import { RouteLoading } from '@/components/LoadingStates'
 import { Badge } from '@/components/ui/badge'
 import { useData } from '@/context/data'
 import { useI18n } from '@/i18n'
@@ -50,13 +51,11 @@ function Brand({ compact = false }: { compact?: boolean }) {
       >
         <AudioLines className={cn('text-black', compact ? 'h-4 w-4' : 'h-5 w-5')} strokeWidth={2.5} />
       </div>
-      <div className="leading-tight">
+      <div className={cn('leading-tight', compact && 'hidden sm:block')}>
         <p className="whitespace-nowrap text-base font-extrabold tracking-tight text-white sm:text-[17px]">
           {SITE_NAME}
         </p>
-        <p className={cn('whitespace-nowrap text-[11px] font-medium text-muted', compact && 'hidden sm:block')}>
-          {t('brand.tagline')}
-        </p>
+        <p className="whitespace-nowrap text-[11px] font-medium text-muted">{t('brand.tagline')}</p>
       </div>
     </div>
   )
@@ -75,7 +74,9 @@ function Sidebar() {
       </div>
 
       <nav className="relative mt-9 flex flex-col gap-1">
-        <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">Menu</p>
+        <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">
+          {t('nav.menu')}
+        </p>
         {NAV_ITEMS.map(({ to, labelKey, icon: Icon }) => (
           <NavLink
             key={to}
@@ -211,7 +212,9 @@ export function AppShell() {
         </header>
 
         <main className="mx-auto max-w-[1440px] px-4 pb-14 pt-6 sm:px-6 lg:px-8 lg:pt-9">
-          <Outlet />
+          <Suspense fallback={<RouteLoading />}>
+            <Outlet />
+          </Suspense>
           <footer className="mt-14 border-t border-white/[0.05] pt-5 text-center text-[11px] leading-relaxed text-subtle">
             <p>{t('brand.unofficial')}</p>
             <p className="mt-1">{t('brand.credits')}</p>

@@ -78,6 +78,7 @@ How it stays private and clean:
 - Your raw export in `data/` and the sanitized aggregates in `data/generated/` are **gitignored**.
 - `public/data/` (the committed simulated demo dataset) is **never modified**; its simulated listening history and artwork URLs remain untouched.
 - A Vite plugin automatically serves `data/generated/*.json` over the mock files in dev and local builds. Delete `data/generated/` to go back to the mock data.
+- Route-level code splitting loads secondary pages on demand, and Recharts is lazy-loaded on the Overview page with a matching skeleton, keeping the initial entry bundle small.
 - On-demand artwork requests only send the Spotify track/album URI of the cover being displayed to `open.spotify.com/oembed`; no account data or credentials are sent. Real images load from Spotify's image CDN; without network or image URLs the UI falls back to generated covers.
 
 ### Try it live in the browser (no install)
@@ -112,6 +113,7 @@ npm run preview
 | --- | --- |
 | `npm run dev` | Start Vite dev server |
 | `npm test` | Run unit tests with the Node test runner |
+| `npm run test:e2e` | Build the site and run the Playwright browser smoke tests (mock dataset + synthetic import fixture) |
 | `npm run build` | Validate data, type-check, build static site, create `dist/404.html` for GitHub Pages routing |
 | `npm run preview` | Preview production build |
 | `npm run generate:mock` | Regenerate the deterministic mock dataset in `public/data/` using the committed real-music metadata snapshot (offline) |
@@ -195,7 +197,7 @@ Contributions are welcome! Please read:
 - [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) — our community standards
 - [SECURITY.md](./SECURITY.md) — how to report vulnerabilities privately
 
-CI runs `npm test`, `npm run validate:data` and `npm run build` on every pull request. Please never include raw Spotify exports, personal listening data, IP addresses, tokens or rehosted artwork in issues, PRs or commits — use the mock dataset or synthetic examples.
+CI runs `npm test`, `npm run validate:data`, `npm run build` and the Playwright browser smoke tests on every pull request. Please never include raw Spotify exports, personal listening data, IP addresses, tokens or rehosted artwork in issues, PRs or commits — use the mock dataset or synthetic examples.
 
 ## Credits & attributions
 

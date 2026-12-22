@@ -1,0 +1,34 @@
+[
+  {
+    "ts": "2024-03-01T10:00:00Z",
+    "ms_played": 3600000,
+    "master_metadata_track_name": "Smoke Test Track One",
+    "master_metadata_album_artist_name": "Synthetic Artist A",
+    "master_metadata_album_album_name": "Synthetic Album One",
+    "spotify_track_uri": "spotify:track:smoke0000000000000000001",
+    "platform": "osx",
+    "conn_country": "FR",
+    "skipped": false,
+    "shuffle": false,
+    "offline": false,
+    "incognito_mode": false,
+    "reason_start": "trackdone",
+    "reason_end": "trackdone"
+  },
+  {
+    "ts": "2024-03-01T10:05:00Z",
+    "ms_played": 600000,
+    "master_metadata_track_name": "Smoke Test Track Two",
+    "master_metadata_album_artist_name": "Synthetic Artist B",
+    "master_metadata_album_album_name": "Synthetic Album Two",
+    "spotify_track_uri": "spotify:track:smoke0000000000000000002",
+    "platform": "osx",
+    "conn_country": "FR",
+    "skipped": true,
+    "shuffle": false,
+    "offline": false,
+    "incognito_mode": false,
+    "reason_start": "trackdone",
+    "reason_end": "fwdbtn"
+  }
+]

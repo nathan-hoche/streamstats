@@ -120,7 +120,7 @@ export function WrappedPage() {
         <Card className="p-12 text-center text-sm text-muted">{t('wrapped.noYearData')}</Card>
       ) : (
         <div className="space-y-4">
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <WrappedCard gradient={GRADIENTS.hero} className="lg:col-span-2">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/75">
@@ -174,7 +174,7 @@ export function WrappedPage() {
             </WrappedCard>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <WrappedCard gradient={GRADIENTS.track}>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/75">
                 {t('wrapped.cardTopTrack')}
@@ -284,7 +284,7 @@ export function WrappedPage() {
             </WrappedCard>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader className="flex-row items-center justify-between gap-3">
                 <div>

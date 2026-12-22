@@ -16,7 +16,8 @@
     "fetch:mock-catalog": "node scripts/fetch-mock-catalog.mjs",
     "build:data": "node scripts/build-data.mjs",
     "enrich:images": "node scripts/enrich-images.mjs",
-    "validate:data": "node scripts/validate-data.mjs"
+    "validate:data": "node scripts/validate-data.mjs",
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
@@ -33,6 +34,7 @@
     "tailwind-merge": "^3.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.1.7",
     "@types/node": "^26.6.12",
     "@types/react": "^19.1.4",
